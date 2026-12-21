@@ -5712,34 +5712,34 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     roundRect(c, px, py, pw, ph, 32);
     c.stroke();
 
-    // Detail rows (bold high-contrast black ink)
+    // Detail rows (LARGER, ULTRA-SHARP bold black ink — zero blur!)
     const rows = [
       ['NAME', 'RAUSHAN RAJ'],
       ['YEAR', '2ND YR (2026–29)'],
-      ['GITHUB', 'RAUSHANBR01RAJ-SOURCE'],
+      ['GH', 'RAUSHANBR01RAJ-SOURCE'],
       ['EMAIL', 'RAUSHANBR01RAJ@GMAIL.COM']
     ];
-    let ry = 1054;
+    let ry = 1058;
     rows.forEach(([k, v]) => {
-      c.fillStyle = '#3b4942';
-      c.font = '800 28px "Inter Tight", sans-serif';
+      c.fillStyle = '#2d3b34';
+      c.font = '900 32px "Inter Tight", sans-serif';
       c.textAlign = 'left';
-      c.fillText(k, 64, ry);
+      c.fillText(k, 58, ry);
 
-      c.fillStyle = '#0b0d0c';
-      c.font = k === 'EMAIL' || k === 'GITHUB' ? '700 27px "Inter Tight", sans-serif' : '800 33px "Inter Tight", sans-serif';
+      c.fillStyle = '#000000';
+      c.font = k === 'EMAIL' ? '800 31px "Inter Tight", sans-serif' : k === 'GH' ? '800 32px "Inter Tight", sans-serif' : '900 38px "Inter Tight", sans-serif';
       c.textAlign = 'right';
-      c.fillText(v, W - 64, ry);
+      c.fillText(v, W - 58, ry);
 
-      c.strokeStyle = '#73857d';
-      c.lineWidth = 3;
+      c.strokeStyle = '#53685e';
+      c.lineWidth = 3.5;
       c.setLineDash([6, 8]);
       c.beginPath();
-      c.moveTo(64, ry + 20);
-      c.lineTo(W - 64, ry + 20);
+      c.moveTo(58, ry + 20);
+      c.lineTo(W - 58, ry + 20);
       c.stroke();
       c.setLineDash([]);
-      ry += 76;
+      ry += 78;
     });
 
     // Bottom ID chip line
@@ -5812,10 +5812,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   paintFront(null);
   paintBack();
 
+  const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 8);
   const frontTex = new THREE.CanvasTexture(frontCanvas);
   frontTex.colorSpace = THREE.SRGBColorSpace;
+  frontTex.anisotropy = maxAniso;
+  frontTex.minFilter = THREE.LinearMipmapLinearFilter;
+  frontTex.magFilter = THREE.LinearFilter;
+  frontTex.generateMipmaps = true;
+
   const backTex = new THREE.CanvasTexture(backCanvas);
   backTex.colorSpace = THREE.SRGBColorSpace;
+  backTex.anisotropy = maxAniso;
+  backTex.minFilter = THREE.LinearMipmapLinearFilter;
+  backTex.magFilter = THREE.LinearFilter;
+  backTex.generateMipmaps = true;
 
   // Load Raushan's real photo onto the front card
   const photo = new Image();
@@ -5884,8 +5894,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   }
   uvAttr.needsUpdate = true;
 
-  const frontMat = new THREE.MeshPhysicalMaterial({ map: frontTex, roughness: 0.34, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.08 });
-  const backMat = new THREE.MeshPhysicalMaterial({ map: backTex, roughness: 0.36, metalness: 0.15, clearcoat: 0.85, clearcoatRoughness: 0.1 });
+  // Crisp matte-satin surface with zero hazy glare over text!
+  const frontMat = new THREE.MeshBasicMaterial({ map: frontTex });
+  const backMat = new THREE.MeshBasicMaterial({ map: backTex });
   const edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xe6ece9, roughness: 0.3, clearcoat: 1 });
   const metalMat = new THREE.MeshStandardMaterial({ color: 0xdce1e7, metalness: 0.92, roughness: 0.18 });
   const bandMat = new THREE.MeshBasicMaterial({ map: strapTex, side: THREE.DoubleSide });
@@ -6020,7 +6031,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     renderer.setSize(viewW, viewH, false);
     const aspect = viewW / viewH;
     const isMob = window.innerWidth <= 820;
-    let vh = CARD_H / (isMob ? 0.34 : 0.42);
+    let vh = CARD_H / (isMob ? 0.38 : 0.50);
     if (vh * aspect < CARD_W / 0.72) vh = (CARD_W / 0.72) / aspect;
     const vw = vh * aspect;
     camera.aspect = aspect;
