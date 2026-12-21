@@ -2418,10 +2418,9 @@
 
   .lanyard-3d {
     position: fixed;
-    top: 0;
-    right: 0;
-    width: min(46vw, 560px);
-    height: min(92vh, 840px);
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
     z-index: 16;
     pointer-events: none;
     transition: opacity .35s cubic-bezier(.2,.8,.2,1), transform .35s cubic-bezier(.2,.8,.2,1);
@@ -2431,7 +2430,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    pointer-events: auto;
+    pointer-events: none;
   }
 
   body.is-case .lanyard-3d,
@@ -2441,17 +2440,11 @@
     pointer-events: none;
   }
 
-  body.is-case .lanyard-3d canvas,
-  body.busy .lanyard-3d canvas {
-    pointer-events: none;
-  }
-
   @media (max-width: 820px) {
     .lanyard-3d {
-      right: 0;
-      top: calc(env(safe-area-inset-top, 0px) + 52px);
-      width: 52vw;
-      height: 46dvh;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
       z-index: 14;
     }
   }
@@ -5496,7 +5489,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   const backMat = new THREE.MeshPhysicalMaterial({ map: backTex, roughness: 0.36, metalness: 0.15, clearcoat: 0.85, clearcoatRoughness: 0.1 });
   const edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xe6ece9, roughness: 0.3, clearcoat: 1 });
   const metalMat = new THREE.MeshStandardMaterial({ color: 0xdce1e7, metalness: 0.92, roughness: 0.18 });
-  const bandMat = new THREE.MeshPhysicalMaterial({ map: strapTex, roughness: 0.72, side: THREE.DoubleSide });
+  const bandMat = new THREE.MeshBasicMaterial({ map: strapTex, side: THREE.DoubleSide });
 
   const cardGroup = new THREE.Group();
   const bodyMesh = new THREE.Mesh(bodyGeo, edgeMat);
@@ -5628,7 +5621,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     renderer.setSize(viewW, viewH, false);
     const aspect = viewW / viewH;
     const isMob = window.innerWidth <= 820;
-    let vh = CARD_H / (isMob ? 0.56 : 0.44);
+    let vh = CARD_H / (isMob ? 0.34 : 0.42);
     if (vh * aspect < CARD_W / 0.72) vh = (CARD_W / 0.72) / aspect;
     const vw = vh * aspect;
     camera.aspect = aspect;
@@ -5636,8 +5629,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
 
-    sim.anchor.set(isMob ? vw * 0.08 : vw * 0.16, vh / 2 + 0.15, 0);
-    const targetTop = vh / 2 - vh * (isMob ? 0.24 : 0.34);
+    sim.anchor.set(isMob ? vw * 0.24 : vw * 0.30, vh / 2 + 0.15, 0);
+    const targetTop = vh / 2 - vh * (isMob ? 0.26 : 0.30);
     const totalLen = Math.max(0.8, sim.anchor.y - (targetTop + (hangY - CARD_H / 2)));
     sim.rest = totalLen / JOINTS;
     if (!placed) {
@@ -5833,8 +5826,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     b.ang.addScaledVector(up, FLIP_SPIN * dir);
   }
 
-  canvas.addEventListener('pointerdown', e => {
+  window.addEventListener('pointerdown', e => {
     if (document.body.classList.contains('is-case') || e.button > 0) return;
+    if (e.target && e.target.closest && e.target.closest('.ui button, .ui a, .hero-thought, .hero-rating, .modal-backdrop.open')) return;
     toPtr(e);
     const hit = pick();
     if (!hit) return;
@@ -5848,11 +5842,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       target: hit.point.clone()
     };
     press = { x: e.clientX, y: e.clientY, t: performance.now(), pt: hit.point.clone() };
-    try { canvas.setPointerCapture(e.pointerId); } catch {}
-    canvas.style.cursor = 'grabbing';
+    document.body.style.cursor = 'grabbing';
   });
 
-  canvas.addEventListener('pointermove', e => {
+  window.addEventListener('pointermove', e => {
     toPtr(e);
     if (sim.grab) {
       e.stopPropagation();
@@ -5860,7 +5853,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       ray.ray.at(sim.grab.reach, sim.grab.target);
       return;
     }
-    if (e.pointerType !== 'touch') canvas.style.cursor = pick() ? 'grab' : '';
+    if (!document.body.classList.contains('is-case') && e.pointerType !== 'touch') {
+      document.body.style.cursor = pick() ? 'grab' : '';
+    }
   });
 
   const endDrag = e => {
@@ -5868,11 +5863,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     sim.grab = null;
     if (press && e.type === 'pointerup' && performance.now() - press.t < 420) flip(press.pt);
     press = null;
-    try { canvas.releasePointerCapture(e.pointerId); } catch {}
-    canvas.style.cursor = '';
+    document.body.style.cursor = '';
   };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
 
   let last = performance.now(), elapsed = 0;
   function loop(now) {
