@@ -77,7 +77,18 @@
     position: fixed;
     inset: 0;
     overflow: hidden;
-    background: linear-gradient(180deg, #0c3523 0%, #14503a 45%, #9fd8bf 100%);
+    background: linear-gradient(180deg, #061c13 0%, #0b2f20 48%, #10422d 100%);
+  }
+
+  /* LetterGlitch full-screen interactive background */
+  .letter-glitch-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    z-index: 0;
   }
 
   .stage::before {
@@ -2404,17 +2415,15 @@
 <body>
 
 <div class="stage" id="stage">
+  <canvas class="letter-glitch-bg" id="letterGlitchCanvas" aria-hidden="true"></canvas>
   <div class="frame d-fade" id="frame">
-    <div class="plate" id="plate" style="background: linear-gradient(180deg, #0b3322 0%, #16543c 48%, #9cd8be 100%);"></div>
+    <div class="plate" id="plate" style="background: transparent;"></div>
 
     <div class="wm pre" id="wm" role="img" aria-label="RAUSHAN">
       <canvas id="wmCanvas"></canvas>
     </div>
 
-    <div class="cut" id="cut" role="img" aria-label="Raushan Raj in formal suit talking on iPhone 18 and typing on laptop">
-      <img id="cutImgA" src="raushan-hero-cut.png" alt="" decoding="async">
-      <img id="cutImgB" class="talk" src="raushan-hero-talk.png" alt="" decoding="async">
-    </div>
+    <div class="cut" id="cut" style="display:none;" aria-hidden="true"></div>
 
     <div class="badge pre" id="badge">
       <img id="badgeImg" alt="Designer lanyard card" decoding="async">
@@ -3693,6 +3702,181 @@
       el.style.opacity = '';
     });
   }
+
+  // LetterGlitch interactive background (React Bits port — pure 60fps Canvas 2D)
+  (() => {
+    const canvas = document.getElementById('letterGlitchCanvas');
+    const ctx = canvas && canvas.getContext('2d');
+    if (!canvas || !ctx) return;
+
+    const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789';
+    const GLITCH_COLORS = ['#ffffff', '#61dca3'];
+    const FONT_SIZE = 14;
+    const CELL_W = 22;
+    const CELL_H = 22;
+    const BASE_OPACITY = 0.2;
+    const CURSOR_RADIUS = 145;
+
+    let dpr = 1;
+    let w = 1, h = 1;
+    let cols = 0, rows = 0;
+    let chars = [];
+    let heat = [];
+    let tint = [];
+    let level = [];
+    let tears = [];
+    let ptr = { x: -9999, y: -9999, active: false };
+    let last = performance.now();
+    let t = 0;
+
+    const randChar = () => CHARS[(Math.random() * CHARS.length) | 0];
+    const randTint = () => (Math.random() * GLITCH_COLORS.length) | 0;
+
+    function build() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, window.innerWidth);
+      h = Math.max(1, window.innerHeight);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = `${FONT_SIZE}px ui-monospace, 'SF Mono', Menlo, Consolas, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      cols = Math.ceil(w / CELL_W) + 1;
+      rows = Math.ceil(h / CELL_H) + 1;
+      const n = cols * rows;
+      chars = new Array(n);
+      heat = new Float32Array(n);
+      tint = new Uint8Array(n);
+      level = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        chars[i] = randChar();
+        level[i] = Math.random() < 0.9 ? 0.55 + Math.random() * 0.45 : 0;
+        tint[i] = randTint();
+      }
+    }
+
+    function spawnTear(clientX, clientY) {
+      const r0 = Math.floor(clientY / CELL_H);
+      for (let dr = -2; dr <= 2; dr++) {
+        const r = r0 + dr;
+        if (r < 0 || r >= rows) continue;
+        const c = randTint();
+        tears.push({ row: r, x: clientX, speed: 1500 + Math.random() * 900, life: 0.35 + Math.random() * 0.2, age: 0, color: c });
+      }
+    }
+
+    window.addEventListener('pointermove', e => {
+      ptr.x = e.clientX;
+      ptr.y = e.clientY;
+      ptr.active = true;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { ptr.active = false; }, { passive: true });
+    window.addEventListener('pointerdown', e => {
+      if (RM) return;
+      spawnTear(e.clientX, e.clientY);
+    }, { passive: true });
+    window.addEventListener('resize', build, { passive: true });
+
+    build();
+
+    function frame(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      if (!RM) t += dt;
+
+      const n = cols * rows;
+      // Ambient random scrambles & horizontal glitch sparks
+      if (!RM && n > 0) {
+        const restFlips = Math.max(1, (n * 0.22 * dt) | 0);
+        for (let k = 0; k < restFlips; k++) {
+          const i = (Math.random() * n) | 0;
+          chars[i] = randChar();
+        }
+        const sparks = Math.max(1, (n * 0.045 * dt) | 0);
+        for (let k = 0; k < sparks; k++) {
+          const i = (Math.random() * n) | 0;
+          const color = randTint();
+          const len = Math.random() < 0.22 ? 2 + ((Math.random() * 6) | 0) : 1;
+          for (let j = 0; j < len && i + j < n; j++) {
+            heat[i + j] = Math.max(heat[i + j], 0.55 + Math.random() * 0.45);
+            tint[i + j] = color;
+            chars[i + j] = randChar();
+          }
+        }
+      }
+
+      // Click tear waves
+      for (let k = tears.length - 1; k >= 0; k--) {
+        const tr = tears[k];
+        tr.age += dt;
+        const spread = tr.age * tr.speed;
+        const leftC = Math.max(0, Math.floor((tr.x - spread) / CELL_W));
+        const rightC = Math.min(cols - 1, Math.floor((tr.x + spread) / CELL_W));
+        const fade = Math.max(0, 1 - tr.age / tr.life);
+        for (const c of [leftC, rightC]) {
+          const idxCell = tr.row * cols + c;
+          if (idxCell >= 0 && idxCell < n) {
+            heat[idxCell] = Math.max(heat[idxCell], fade);
+            tint[idxCell] = tr.color;
+            chars[idxCell] = randChar();
+          }
+        }
+        if (tr.age >= tr.life) tears.splice(k, 1);
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      for (let r = 0; r < rows; r++) {
+        const y = r * CELL_H + CELL_H * 0.5;
+        for (let c = 0; c < cols; c++) {
+          const x = c * CELL_W + CELL_W * 0.5;
+          const i = r * cols + c;
+
+          // Cursor heat & scramble trail
+          if (ptr.active && !RM) {
+            const dx = x - ptr.x;
+            const dy = y - ptr.y;
+            const d2 = dx * dx + dy * dy;
+            const r2 = CURSOR_RADIUS * CURSOR_RADIUS;
+            if (d2 < r2) {
+              const f = 1 - d2 / r2;
+              if (Math.random() < f * f * 0.35) {
+                chars[i] = randChar();
+                heat[i] = Math.max(heat[i], f * 0.85);
+              }
+            }
+          }
+
+          if (heat[i] > 0.01) {
+            heat[i] *= Math.exp(-dt * 3.8);
+          } else {
+            heat[i] = 0;
+          }
+
+          // Flowing light wave across grid
+          const wave = 0.65 + 0.35 * Math.sin(x * 0.008 + y * 0.006 + t * 0.9) * Math.cos(x * 0.004 - y * 0.009 + t * 0.55);
+          const restAlpha = level[i] * BASE_OPACITY * wave;
+          const hVal = heat[i];
+          if (restAlpha < 0.015 && hVal < 0.02) continue;
+
+          if (hVal > 0.08) {
+            ctx.fillStyle = GLITCH_COLORS[tint[i]];
+            ctx.globalAlpha = Math.min(1, restAlpha + hVal);
+          } else {
+            ctx.fillStyle = '#d7f7e8';
+            ctx.globalAlpha = restAlpha;
+          }
+          ctx.fillText(chars[i], x, y);
+        }
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  })();
 
   // TechText vanilla port (React Bits) on the giant "RAUSHAN" background wordmark
   (() => {
