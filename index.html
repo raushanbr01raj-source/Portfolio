@@ -919,6 +919,96 @@
     perspective: 900px;
   }
 
+  /* Custom Terminal Replay CLI window (Case 1: MINDPATH) */
+  .tr-wrap {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 14px 0 12px;
+    background: #0a0f12;
+    border: 1px solid rgba(143, 240, 193, 0.28);
+    border-radius: 10px;
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  }
+
+  .tr-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #11181c;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    color: #8ea69c;
+  }
+
+  .tr-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tr-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: block;
+  }
+
+  .tr-replay-btn {
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(143, 240, 193, 0.32);
+    background: rgba(143, 240, 193, 0.08);
+    color: #a9f4cd;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background .18s ease, border-color .18s ease;
+  }
+
+  .tr-replay-btn:hover {
+    background: rgba(143, 240, 193, 0.2);
+    border-color: #8ff0c1;
+  }
+
+  .tr-body {
+    flex: 1;
+    padding: 18px 22px;
+    overflow: hidden;
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: #e4f2eb;
+    white-space: pre-wrap;
+    text-align: left;
+  }
+
+  .tr-prompt { color: #6fe0a8; font-weight: 700; }
+  .tr-cmd    { color: #ffffff; font-weight: 600; }
+  .tr-ok     { color: #7ee7b3; }
+  .tr-warn   { color: #ffd166; }
+  .tr-info   { color: #79c0ff; }
+  .tr-dim    { color: #7d968a; }
+  .tr-barfill { color: #6fe0a8; letter-spacing: 1px; }
+
+  .tr-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background: #6fe0a8;
+    vertical-align: -3px;
+    margin-left: 2px;
+    animation: csBlink 0.9s steps(1) infinite;
+  }
+
   .ls-nav {
     display: flex;
     justify-content: space-between;
@@ -2761,35 +2851,21 @@
           <button type="button" id="lsBtnProjects">PROJECTS</button>
           <button type="button" id="lsBtnContact">CONTACT</button>
         </div>
-        <svg class="ls-bg-text" id="lsBgText" viewBox="0 0 846 165" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="lsMetal" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#eaf0f7"/>
-              <stop offset="0.55" stop-color="#a7b7cb"/>
-              <stop offset="1" stop-color="#6d7e95"/>
-            </linearGradient>
-          </defs>
-          <text x="6" y="138" textLength="834" lengthAdjust="spacingAndGlyphs" fill="url(#lsMetal)">HI, I'M RAUSHAN</text>
-        </svg>
-        <div class="ls-avatar-wrap">
-          <div class="ls-avatar-tilt" id="lsAvatarTilt">
-            <div class="ls-avatar-stage" id="lsAvatarStage">
-              <img class="ls-avatar active" data-expr="neutral" src="raushan-avatar.png" alt="Raushan Raj smiling">
-              <img class="ls-avatar" data-expr="surprised" src="raushan-avatar-surprised.png" alt="Raushan Raj surprised">
-              <img class="ls-avatar" data-expr="angry" src="raushan-avatar-angry.png" alt="Raushan Raj angry scrunch">
-              <img class="ls-avatar" data-expr="wink" src="raushan-avatar-wink.png" alt="Raushan Raj winking">
-              <span class="ls-blush left" id="lsBlushL"></span>
-              <span class="ls-blush right" id="lsBlushR"></span>
-              <button type="button" class="ls-zone hair" data-react="surprised" aria-label="Tap hair"></button>
-              <button type="button" class="ls-zone eyes" data-react="wink" aria-label="Tap eyes"></button>
-              <button type="button" class="ls-zone nose" data-react="angry" aria-label="Tap nose"></button>
-              <button type="button" class="ls-zone mouth" data-react="cycle" aria-label="Tap mouth"></button>
-              <div class="ls-zone cheek-l" id="lsCheekL" aria-label="Squeeze left cheek"></div>
-              <div class="ls-zone cheek-r" id="lsCheekR" aria-label="Squeeze right cheek"></div>
+        <div class="tr-wrap" aria-label="MindPath CLI terminal replay">
+          <div class="tr-bar">
+            <div class="tr-dots">
+              <i style="background:#ff5f56"></i>
+              <i style="background:#ffbd2e"></i>
+              <i style="background:#27c93f"></i>
+              <span style="margin-left:8px;">raushan@gniot: ~/mindpath</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span>zsh · adaptive-cli</span>
+              <button type="button" class="tr-replay-btn" id="trReplayBtn">&#x21BB; Replay</button>
             </div>
           </div>
+          <div class="tr-body" id="trBody"></div>
         </div>
-        <div class="ls-hint-pill" id="lsHintPill">TAP FACE · SQUEEZE CHEEKS</div>
         <div class="ls-bottom">
           <div class="ls-bio">
             MINDPATH — ADAPTIVE MCQ LEARNING &amp; WEAK-TOPIC TRACKER
@@ -3290,14 +3366,101 @@
     openModal(discussModal);
   });
 
-  // Live cursor-follow 3D tilt + expressions + cheek squeeze physics for Case 1 ("MINDPATH" / "HI, I'M RAUSHAN")
-  const lsAvatarTilt = document.getElementById('lsAvatarTilt');
-  const lsAvatarStage = document.getElementById('lsAvatarStage');
-  const lsBgText = document.getElementById('lsBgText');
-  const lsHintPill = document.getElementById('lsHintPill');
-  const lsBlushL = document.getElementById('lsBlushL');
-  const lsBlushR = document.getElementById('lsBlushR');
-  const lsExprImgs = Array.from(document.querySelectorAll('#lsAvatarStage .ls-avatar'));
+  // Custom Terminal Replay CLI engine for Case 1 (MINDPATH)
+  const trBody = document.getElementById('trBody');
+  const trReplayBtn = document.getElementById('trReplayBtn');
+  const TR_SCRIPT = [
+    { cmd: 'whoami', out: '<span class="tr-info">raushan-raj</span> <span class="tr-dim">· B.Tech CSE (GNIOT · 2026–29)</span>' },
+    { cmd: 'mindpath --select-topics "DSA, Python, DBMS"', out: '<span class="tr-ok">✓</span> Loaded <b>30 curated MCQs</b> across 3 selected topics' },
+    { cmd: 'mindpath --run-session', out: '<span class="tr-barfill">████████████████░░░░</span> <b>82% accuracy</b> <span class="tr-dim">|</span> <span class="tr-ok">7-day consistency streak</span>' },
+    { cmd: 'mindpath --analyze-weak', out: '<span class="tr-warn">⚠ Weak topics updated:</span> Recursion, SQL Joins' },
+    { cmd: 'mindpath --generate-practice', out: '<span class="tr-ok">✓ Adaptive Practice Set #4 ready</span> <span class="tr-dim">(15 targeted MCQs)</span>' }
+  ];
+
+  let trTimer = 0;
+  let trRunId = 0;
+
+  function renderTrStatic() {
+    if (!trBody) return;
+    trBody.innerHTML = TR_SCRIPT.map(s =>
+      `<div><span class="tr-prompt">❯ </span><span class="tr-cmd">${s.cmd}</span></div>` +
+      `<div style="margin:2px 0 11px;">  ${s.out}</div>`
+    ).join('') + `<div><span class="tr-prompt">❯ </span><span class="tr-cursor"></span></div>`;
+  }
+
+  function startTerminalReplay() {
+    if (!trBody) return;
+    clearTimeout(trTimer);
+    const id = ++trRunId;
+    if (RM) { renderTrStatic(); return; }
+
+    trBody.innerHTML = '';
+    let step = 0;
+
+    function nextStep() {
+      if (id !== trRunId) return;
+      if (step >= TR_SCRIPT.length) {
+        const endLine = document.createElement('div');
+        endLine.innerHTML = '<span class="tr-prompt">❯ </span><span class="tr-cursor"></span>';
+        trBody.appendChild(endLine);
+        trTimer = setTimeout(() => {
+          if (id === trRunId && mode === 'case' && idx === 0) startTerminalReplay();
+        }, 4200);
+        return;
+      }
+
+      const item = TR_SCRIPT[step];
+      const cmdLine = document.createElement('div');
+      const prompt = document.createElement('span');
+      prompt.className = 'tr-prompt';
+      prompt.textContent = '❯ ';
+      const cmdSpan = document.createElement('span');
+      cmdSpan.className = 'tr-cmd';
+      const cur = document.createElement('span');
+      cur.className = 'tr-cursor';
+      cmdLine.append(prompt, cmdSpan, cur);
+      trBody.appendChild(cmdLine);
+
+      let c = 0;
+      function typeChar() {
+        if (id !== trRunId) return;
+        if (c < item.cmd.length) {
+          cmdSpan.textContent += item.cmd[c++];
+          trTimer = setTimeout(typeChar, 26 + Math.random() * 26);
+        } else {
+          cur.remove();
+          trTimer = setTimeout(() => {
+            if (id !== trRunId) return;
+            const outLine = document.createElement('div');
+            outLine.style.margin = '2px 0 11px';
+            outLine.innerHTML = '  ' + item.out;
+            trBody.appendChild(outLine);
+            step++;
+            trTimer = setTimeout(nextStep, 520);
+          }, 220);
+        }
+      }
+      typeChar();
+    }
+    nextStep();
+  }
+
+  if (trReplayBtn) {
+    trReplayBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      startTerminalReplay();
+    });
+  }
+  renderTrStatic();
+
+  // Safe stub for removed 3D avatar refs
+  const lsAvatarTilt = null;
+  const lsAvatarStage = null;
+  const lsBgText = null;
+  const lsHintPill = null;
+  const lsBlushL = null;
+  const lsBlushR = null;
+  const lsExprImgs = [];
 
   let hTargetX = 0, hTargetY = 0;
   let hCurX = 0, hCurY = 0;
@@ -3418,14 +3581,16 @@
 
   const lsCheekL = document.getElementById('lsCheekL');
   const lsCheekR = document.getElementById('lsCheekR');
-  lsCheekL.addEventListener('pointerdown', e => startCheekDrag(-1, e));
-  lsCheekR.addEventListener('pointerdown', e => startCheekDrag(1, e));
-  [lsCheekL, lsCheekR].forEach(el => {
-    el.addEventListener('pointermove', moveCheekDrag);
-    el.addEventListener('pointerup', endCheekDrag);
-    el.addEventListener('pointercancel', endCheekDrag);
-    el.addEventListener('click', e => e.stopPropagation());
-  });
+  if (lsCheekL && lsCheekR) {
+    lsCheekL.addEventListener('pointerdown', e => startCheekDrag(-1, e));
+    lsCheekR.addEventListener('pointerdown', e => startCheekDrag(1, e));
+    [lsCheekL, lsCheekR].forEach(el => {
+      el.addEventListener('pointermove', moveCheekDrag);
+      el.addEventListener('pointerup', endCheekDrag);
+      el.addEventListener('pointercancel', endCheekDrag);
+      el.addEventListener('click', e => e.stopPropagation());
+    });
+  }
 
   window.addEventListener('pointermove', e => {
     if (RM) return;
@@ -3466,8 +3631,8 @@
       }
     }
 
-    // Continuous 3D living-portrait motion + localized cheek squeeze spring
-    if (!RM && mode === 'case' && idx === 0) {
+    // Continuous 3D living-portrait motion (skipped when Terminal Replay replaces avatar)
+    if (!RM && mode === 'case' && idx === 0 && lsAvatarTilt && lsBgText && lsAvatarStage) {
       const idle = !cheekDragging && (now - lsLastMove > 3500);
       const autoX = Math.sin(now * 0.00125) * 0.55 + Math.sin(now * 0.0005) * 0.2;
       const autoY = Math.sin(now * 0.0018) * 0.3;
@@ -3782,6 +3947,7 @@
   function fillCase(i) {
     const c = CASES[i];
     document.body.classList.toggle('case-interactive', i === 0);
+    if (i === 0 && typeof startTerminalReplay === 'function') startTerminalReplay();
     tkTitle.textContent = c.title;
     tkRows.innerHTML = c.rows.map(r => `<div>${r}</div>`).join('');
     dsKey.textContent = c.key;
