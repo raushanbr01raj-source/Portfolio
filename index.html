@@ -241,7 +241,7 @@
 
   .cut img.talk {
     opacity: 0;
-    transition: opacity 160ms ease-in-out;
+    transition: opacity 180ms ease-in-out;
   }
 
   .cut.is-talking img.talk {
@@ -2372,8 +2372,9 @@
       <canvas id="wmCanvas"></canvas>
     </div>
 
-    <div class="cut" id="cut" role="img" aria-label="Raushan Raj in formal suit with iPhone 18 and laptop">
+    <div class="cut" id="cut" role="img" aria-label="Raushan Raj in formal suit talking on iPhone 18 and typing on laptop">
       <img id="cutImgA" src="raushan-hero-cut.png" alt="" decoding="async">
+      <img id="cutImgB" class="talk" src="raushan-hero-talk.png" alt="" decoding="async">
     </div>
 
     <div class="badge pre" id="badge">
@@ -2876,6 +2877,25 @@
   caseplate.src = ASSETS.casePlate;
   badgeImg.src = ASSETS.badge;
   badgePhoto.style.backgroundImage = 'url("raushan-photo.jpg")';
+
+  // Smooth, natural, randomized talking + typing animation (Frame A <-> Frame B, zero flicker!)
+  if (!RM) {
+    let talking = false;
+    function scheduleHeroTalk() {
+      if (mode === 'hero' && !busy) {
+        talking = !talking;
+        cut.classList.toggle('is-talking', talking);
+      } else if (talking) {
+        talking = false;
+        cut.classList.remove('is-talking');
+      }
+      const delay = talking
+        ? 450 + Math.random() * 480
+        : 1100 + Math.random() * 1500;
+      setTimeout(scheduleHeroTalk, delay);
+    }
+    setTimeout(scheduleHeroTalk, 1300);
+  }
   videos.forEach((v, i) => {
     if (v.tagName === 'VIDEO') v.src = CASES[i].video;
   });
