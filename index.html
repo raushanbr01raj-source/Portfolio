@@ -5267,86 +5267,79 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function paintFront(photoImg) {
     const c = frontCanvas.getContext('2d');
     const W = frontCanvas.width, H = frontCanvas.height;
-    // White card base
-    c.fillStyle = '#f8faf9';
+    // Crisp white card base
+    c.fillStyle = '#ffffff';
     c.fillRect(0, 0, W, H);
 
-    // Top emerald accent strip
-    const grad = c.createLinearGradient(0, 0, W, 240);
-    grad.addColorStop(0, '#0b2f20');
-    grad.addColorStop(1, '#165a3e');
-    c.fillStyle = grad;
-    c.fillRect(0, 0, W, 220);
-
-    // Subtle hole slot indicator ring
-    c.fillStyle = 'rgba(255,255,255,0.12)';
+    // Subtle hole slot frame at top
+    c.fillStyle = '#e5ece8';
     roundRect(c, W / 2 - 110, 56, 220, 44, 22);
     c.fill();
 
-    // Header text
-    c.fillStyle = '#ffffff';
-    c.font = '900 84px "Inter Tight", sans-serif';
+    // Bold BLACK header text (razor-sharp visibility!)
+    c.fillStyle = '#0b0d0c';
+    c.font = '900 92px "Inter Tight", sans-serif';
     c.textAlign = 'left';
-    c.fillText('STUDENT', 64, 338);
-    c.fillText('CARD', 64, 422);
+    c.fillText('STUDENT', 64, 240);
+    c.fillText('CARD', 64, 326);
 
-    c.fillStyle = '#0f4730';
-    c.font = '800 50px "Inter Tight", sans-serif';
+    c.fillStyle = '#0b0d0c';
+    c.font = '900 54px "Inter Tight", sans-serif';
     c.textAlign = 'right';
-    c.fillText('2026', W - 64, 420);
+    c.fillText('2026', W - 64, 322);
 
     // Divider + role
-    c.strokeStyle = '#141615';
-    c.lineWidth = 4;
+    c.strokeStyle = '#0b0d0c';
+    c.lineWidth = 5;
     c.beginPath();
-    c.moveTo(64, 462);
-    c.lineTo(W - 64, 462);
+    c.moveTo(64, 358);
+    c.lineTo(W - 64, 358);
     c.stroke();
 
-    c.fillStyle = '#1a5a40';
-    c.font = '800 32px "Inter Tight", sans-serif';
+    c.fillStyle = '#11402c';
+    c.font = '800 34px "Inter Tight", sans-serif';
     c.textAlign = 'left';
-    c.fillText('B.TECH CSE  //  GNIOT', 64, 514);
+    c.fillText('B.TECH CSE  //  GNIOT', 64, 408);
 
-    // Rounded portrait frame
-    const px = W / 2 - 190, py = 558, pw = 380, ph = 420;
-    c.fillStyle = '#dfe9e4';
-    roundRect(c, px, py, pw, ph, 28);
+    // Much BIGGER rounded portrait frame!
+    const px = W / 2 - 260, py = 442, pw = 520, ph = 540;
+    c.fillStyle = '#edf3f0';
+    roundRect(c, px, py, pw, ph, 32);
     c.fill();
     if (photoImg) {
       c.save();
-      roundRect(c, px, py, pw, ph, 28);
+      roundRect(c, px, py, pw, ph, 32);
       c.clip();
       const s = Math.max(pw / photoImg.width, ph / photoImg.height);
       const dw = photoImg.width * s, dh = photoImg.height * s;
-      c.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) * 0.16, dw, dh);
+      c.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) * 0.14, dw, dh);
       c.restore();
     }
-    c.strokeStyle = '#0f4730';
-    c.lineWidth = 6;
-    roundRect(c, px, py, pw, ph, 28);
+    c.strokeStyle = '#0b2f20';
+    c.lineWidth = 7;
+    roundRect(c, px, py, pw, ph, 32);
     c.stroke();
 
-    // Detail rows
+    // Detail rows (bold high-contrast black ink)
     const rows = [
       ['NAME', 'RAUSHAN RAJ'],
       ['YEAR', '2ND YR (2026–29)'],
       ['GITHUB', 'RAUSHANBR01RAJ-SOURCE'],
       ['EMAIL', 'RAUSHANBR01RAJ@GMAIL.COM']
     ];
-    let ry = 1066;
+    let ry = 1054;
     rows.forEach(([k, v]) => {
-      c.fillStyle = '#4f5e57';
+      c.fillStyle = '#3b4942';
       c.font = '800 28px "Inter Tight", sans-serif';
       c.textAlign = 'left';
       c.fillText(k, 64, ry);
 
-      c.fillStyle = '#0d0f0e';
-      c.font = k === 'EMAIL' || k === 'GITHUB' ? '700 27px "Inter Tight", sans-serif' : '800 32px "Inter Tight", sans-serif';
+      c.fillStyle = '#0b0d0c';
+      c.font = k === 'EMAIL' || k === 'GITHUB' ? '700 27px "Inter Tight", sans-serif' : '800 33px "Inter Tight", sans-serif';
       c.textAlign = 'right';
       c.fillText(v, W - 64, ry);
 
-      c.strokeStyle = '#8fa399';
+      c.strokeStyle = '#73857d';
       c.lineWidth = 3;
       c.setLineDash([6, 8]);
       c.beginPath();
@@ -5354,16 +5347,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       c.lineTo(W - 64, ry + 20);
       c.stroke();
       c.setLineDash([]);
-      ry += 78;
+      ry += 76;
     });
 
     // Bottom ID chip line
     c.fillStyle = '#0b2f20';
-    c.fillRect(0, H - 72, W, 72);
+    c.fillRect(0, H - 68, W, 68);
     c.fillStyle = '#9cf5c9';
     c.font = '700 24px ui-monospace, Menlo, monospace';
     c.textAlign = 'center';
-    c.fillText('TAP CARD TO FLIP  •  DRAG TO SWING', W / 2, H - 28);
+    c.fillText('TAP CARD TO FLIP  •  DRAG TO SWING', W / 2, H - 25);
   }
 
   function paintBack() {
@@ -5440,17 +5433,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   };
   photo.src = 'raushan-photo.jpg';
 
-  // Woven strap texture
+  // Crisp WHITE woven strap texture (pops cleanly against dark green LetterGlitch background!)
   const strapCanvas = document.createElement('canvas');
   strapCanvas.width = 192;
   strapCanvas.height = 384;
   {
     const sc = strapCanvas.getContext('2d');
-    sc.fillStyle = '#0c2319';
+    sc.fillStyle = '#f2f5f3';
     sc.fillRect(0, 0, 192, 384);
-    sc.fillStyle = 'rgba(156,245,201,0.08)';
+    sc.fillStyle = 'rgba(11, 47, 32, 0.08)';
     for (let y = 0; y < 384; y += 6) sc.fillRect(0, y, 192, 2);
-    sc.fillStyle = 'rgba(156,245,201,0.45)';
+    sc.fillStyle = 'rgba(11, 47, 32, 0.52)';
     for (let y = 0; y < 384; y += 18) {
       sc.fillRect(14, y, 4, 10);
       sc.fillRect(174, y, 4, 10);
