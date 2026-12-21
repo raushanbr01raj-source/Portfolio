@@ -1288,6 +1288,10 @@
     pointer-events: none;
   }
 
+  .top-nav {
+    display: contents;
+  }
+
   .tag {
     position: absolute;
     isolation: isolate;
@@ -1624,6 +1628,23 @@
       height: 100dvh;
     }
 
+    .stage::after {
+      content: '';
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 132px;
+      background: linear-gradient(180deg, rgba(6, 28, 19, 0) 0%, rgba(6, 28, 19, 0.72) 56%, rgba(6, 28, 19, 0.94) 100%);
+      pointer-events: none;
+      z-index: 12;
+      transition: opacity .35s ease;
+    }
+
+    .stage.m-case::after {
+      opacity: 0;
+    }
+
     .stage.m-case::before {
       opacity: 1;
     }
@@ -1638,21 +1659,52 @@
       display: block;
     }
 
-    .tag {
-      height: 34px;
-      padding: 0 14px;
-      font-size: 13px;
-      border-radius: 2px;
+    .top-nav {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 25;
+      pointer-events: none;
     }
 
-    .t1 { left: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); }
-    .t2 { left: auto; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); }
-    .t3 { left: 12px; right: auto; top: calc(env(safe-area-inset-top, 0px) + 54px); }
-    .t4 { right: 12px; top: calc(env(safe-area-inset-top, 0px) + 54px); }
+    .tag {
+      position: relative;
+      left: auto;
+      right: auto;
+      top: auto;
+      flex: 1 1 auto;
+      height: 34px;
+      padding: 0 8px;
+      font-size: clamp(11px, 3.1vw, 13px);
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      border-radius: 999px;
+      text-align: center;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(8, 28, 20, 0.94);
+    }
+
+    .t1, .t2, .t3, .t4 {
+      left: auto;
+      right: auto;
+      top: auto;
+    }
 
     body.is-case .t3,
     body.is-case .t4 {
-      visibility: hidden;
+      display: none;
+    }
+
+    body.is-case .t1,
+    body.is-case .t2 {
+      flex: 0 0 auto;
+      padding: 0 16px;
     }
 
     body.is-case .m-wm,
@@ -1668,11 +1720,12 @@
 
     .m-wm {
       position: absolute;
-      left: 3vw;
-      width: 94vw;
-      top: calc(env(safe-area-inset-top, 0px) + 102px);
+      left: 4vw;
+      width: 92vw;
+      top: calc(env(safe-area-inset-top, 0px) + 64px);
       height: auto;
       overflow: visible;
+      z-index: 12;
       pointer-events: none;
       transition: opacity .3s ease;
       will-change: transform, opacity, clip-path;
@@ -1689,17 +1742,18 @@
       position: absolute;
       left: 5vw;
       right: auto;
-      top: calc(env(safe-area-inset-top, 0px) + 102px + 13.5vw);
+      top: calc(env(safe-area-inset-top, 0px) + 64px + 13.8vw);
       font-family: 'Caveat Brush', cursive;
-      font-size: 11.2vw;
+      font-size: clamp(32px, 10.2vw, 48px);
       font-weight: 400;
       line-height: 1;
       color: #fff;
       letter-spacing: -0.4px;
       transform: rotate(-7deg);
       transform-origin: 0 50%;
-      text-shadow: 0 2px 10px rgba(0,0,0,.28);
+      text-shadow: 0 2px 12px rgba(0,0,0,.32);
       white-space: nowrap;
+      z-index: 12;
       pointer-events: none;
       transition: opacity .3s ease;
       will-change: transform, opacity, clip-path;
@@ -1708,7 +1762,7 @@
     .m-badge {
       position: absolute;
       right: 2.5vw;
-      top: calc(env(safe-area-inset-top, 0px) + 102px + 11.5vw);
+      top: calc(env(safe-area-inset-top, 0px) + 64px + 11.5vw);
       width: 26vw;
       max-width: 118px;
       height: calc(min(26vw, 118px) * 1030 / 582);
@@ -1733,31 +1787,32 @@
     .ticket {
       left: 50%;
       right: auto;
-      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      top: calc(env(safe-area-inset-top, 0px) + 58px);
       transform: translateX(-50%);
-      width: min(88vw, 360px);
+      width: min(92vw, 370px);
       min-height: 0;
       height: auto;
-      padding: 18px 26px 14px 26px;
+      padding: 14px 22px 12px 22px;
+      border-radius: 6px;
     }
 
     .ticket .hole {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
     }
 
-    .ticket .hole.tl { left: 9px; top: 9px; }
-    .ticket .hole.tr { right: 9px; top: 9px; }
-    .ticket .hole.bl { left: 9px; bottom: 9px; }
-    .ticket .hole.br { right: 9px; bottom: 9px; }
+    .ticket .hole.tl { left: 8px; top: 8px; }
+    .ticket .hole.tr { right: 8px; top: 8px; }
+    .ticket .hole.bl { left: 8px; bottom: 8px; }
+    .ticket .hole.br { right: 8px; bottom: 8px; }
 
     .ticket h2 {
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1.06;
     }
 
     .ticket .rows {
-      margin-top: 6px;
+      margin-top: 5px;
     }
 
     .ticket .rows div {
@@ -1767,22 +1822,26 @@
 
     .desc {
       left: 50%;
-      top: calc(env(safe-area-inset-top, 0px) + 56px + var(--th) + 12px);
+      top: calc(env(safe-area-inset-top, 0px) + 58px + var(--th) + 10px);
       transform: translateX(-50%);
-      width: min(88vw, 360px);
-      padding: 12px 14px;
+      width: min(92vw, 370px);
+      padding: 10px 14px;
+      border-radius: 10px;
       text-align: center;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(6, 26, 18, 0.86);
     }
 
     .desc .k {
-      font-size: 14.5px;
+      font-size: 14px;
     }
 
     .desc p {
-      margin-top: 6px;
-      font-size: 13.5px;
-      line-height: 1.42;
-      min-height: 54px;
+      margin-top: 5px;
+      font-size: 13px;
+      line-height: 1.38;
+      min-height: 0;
     }
 
     .desc .num {
@@ -1790,33 +1849,47 @@
     }
 
     .nav-case {
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
       flex-direction: row;
-      gap: 9px;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px 4px 4px;
+      border-radius: 999px;
+      background: rgba(6, 26, 18, 0.9);
+      border: 1px solid rgba(156, 245, 201, 0.28);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      max-width: 45vw;
     }
 
     .nav-case.prev {
-      left: 5vw;
+      left: 4vw;
     }
 
     .nav-case.next {
-      right: 5vw;
+      right: 4vw;
       flex-direction: row-reverse;
+      padding: 4px 4px 4px 14px;
     }
 
     .nav-case .c {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
     }
 
     .nav-case svg {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
     }
 
     .nav-case .lbl {
-      font-size: 12.5px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-case .lbl br {
@@ -1824,25 +1897,62 @@
     }
 
     .hint {
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-      font-size: 11px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+      gap: 5px;
+      z-index: 16;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .hint .line {
+      width: 1.5px;
+      height: 16px;
+    }
+
+    .modal-backdrop {
+      padding: 14px;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(7, 26, 18, 0.84);
     }
 
     .modal-card {
       max-height: calc(100dvh - 28px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 22px 20px 20px;
+      padding: 20px 18px 18px;
+      border-radius: 6px;
     }
 
     .modal-card h3 {
-      font-size: 28px;
+      font-size: 26px;
     }
 
     .modal-row {
       font-size: 12px;
       padding: 10px 0;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+
+    .modal-row b,
+    .modal-row a {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .top-nav {
+      left: 8px;
+      right: 8px;
+      gap: 4px;
+    }
+
+    .tag {
+      padding: 0 6px;
+      font-size: 11px;
     }
   }
 
@@ -2677,7 +2787,7 @@
 
   @media (max-width: 820px) {
     .hero-logoloop {
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 52px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 56px);
       width: 96vw;
     }
 
@@ -2690,6 +2800,9 @@
       padding: 6px 11px;
       font-size: 11.5px;
       gap: 6px;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(7, 34, 23, 0.82);
     }
 
     .ll-item svg {
@@ -2902,10 +3015,12 @@
   <div class="m-only m-script pre" id="mScript">web-developer</div>
 
   <!-- Top Nav -->
-  <button class="tag t1 pre" id="btnStudio" type="button">about me</button>
-  <button class="tag t2 pre" id="btnPortfolio" type="button">projects</button>
-  <a class="tag t3 pre" id="lnkContacts" href="#contacts">contacts</a>
-  <a class="tag t4 pre" id="lnkDiscuss" href="Raushan_Raj_Resume.pdf" target="_blank" rel="noopener">resume</a>
+  <nav class="top-nav" aria-label="Primary navigation">
+    <button class="tag t1 pre" id="btnStudio" type="button">about me</button>
+    <button class="tag t2 pre" id="btnPortfolio" type="button">projects</button>
+    <a class="tag t3 pre" id="lnkContacts" href="#contacts">contacts</a>
+    <a class="tag t4 pre" id="lnkDiscuss" href="Raushan_Raj_Resume.pdf" target="_blank" rel="noopener">resume</a>
+  </nav>
   <button class="logo" id="btnLogo" type="button">RAUSHAN</button>
 
   <!-- ThoughtLine widget (hero left space) -->
@@ -3842,18 +3957,23 @@
     const H = window.innerHeight;
     if (isMobile()) {
       if (m === 'hero') {
-        const s = Math.min(W / 540, (0.68 * H) / 810);
+        const s = Math.min(W / 520, (0.64 * H) / 810);
         const x = W / 2 - 720 * s;
-        const y = H - 778 * s;
+        const y = H - 792 * s;
         return { s, x, y };
       }
-      const navH = 74;
-      const ticketH = ticket.offsetHeight || 138;
-      const descH = desc.offsetHeight || 68;
-      const uiBottom = 56 + ticketH + 12 + Math.max(52, descH) + 14;
-      const s = Math.min((W - 22) / 905, Math.max(0.22, (H - navH - uiBottom) / (762 - 95)));
+      const navH = 78;
+      const ticketRect = ticket.getBoundingClientRect();
+      const ticketTop = ticketRect.top > 0 ? ticketRect.top : 58;
+      const ticketH = ticket.offsetHeight || 132;
+      const descH = desc.offsetHeight || 86;
+      const uiBottom = ticketTop + ticketH + 10 + Math.max(76, descH) + 14;
+      const availH = Math.max(180, H - navH - uiBottom);
+      const s = Math.min((W - 20) / 905, Math.max(0.22, availH / (762 - 95)));
       const x = W / 2 - 720 * s;
-      const y = H - navH - 762 * s;
+      const frameScreenH = (762 - 95) * s;
+      const midY = uiBottom + (availH - frameScreenH) / 2;
+      const y = midY - 95 * s;
       return { s, x, y };
     } else {
       const cover = Math.max(W / 1440, H / 810);
@@ -3956,7 +4076,10 @@
     dsNum.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(CASES.length).padStart(2, '0');
     btnPrev.classList.toggle('dim', i === 0);
     if (isMobile()) {
-      document.documentElement.style.setProperty('--th', (ticket.offsetHeight || 160) + 'px');
+      document.documentElement.style.setProperty('--th', (ticket.offsetHeight || 140) + 'px');
+      requestAnimationFrame(() => {
+        if (mode === 'case') place('case');
+      });
     }
   }
 
@@ -4250,6 +4373,11 @@
           drawTrail(sh, p.origin - travel, Math.min(travel, sh.total * 0.22), -1, fade);
         }
 
+        if (window.innerWidth <= 820) {
+          ctx.clearRect(0, 0, st.w + 36, st.h + 36);
+          setTimeout(() => requestAnimationFrame(tick), 600);
+          return;
+        }
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
@@ -4356,7 +4484,10 @@
     const randTint = () => (Math.random() * GLITCH_COLORS.length) | 0;
 
     function build() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const mob = window.innerWidth <= 820;
+      dpr = mob ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      const cw = mob ? 34 : CELL_W;
+      const ch = mob ? 34 : CELL_H;
       w = Math.max(1, window.innerWidth);
       h = Math.max(1, window.innerHeight);
       canvas.width = Math.round(w * dpr);
@@ -4366,8 +4497,8 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      cols = Math.ceil(w / CELL_W) + 1;
-      rows = Math.ceil(h / CELL_H) + 1;
+      cols = Math.ceil(w / cw) + 1;
+      rows = Math.ceil(h / ch) + 1;
       const n = cols * rows;
       chars = new Array(n);
       heat = new Float32Array(n);
@@ -4378,6 +4509,8 @@
         level[i] = Math.random() < 0.9 ? 0.55 + Math.random() * 0.45 : 0;
         tint[i] = randTint();
       }
+      canvas._cw = cw;
+      canvas._ch = ch;
     }
 
     function spawnTear(clientX, clientY) {
@@ -4404,10 +4537,19 @@
 
     build();
 
+    let lastDraw = 0;
     function frame(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      const mob = window.innerWidth <= 820;
+      if (mob && (document.body.classList.contains('busy') || (now - lastDraw < 42))) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
+      const dt = Math.min(0.06, Math.max(0.001, (now - last) / 1000));
       last = now;
       if (!RM) t += dt;
+      const cw = canvas._cw || CELL_W;
+      const ch = canvas._ch || CELL_H;
 
       const n = cols * rows;
       // Ambient random scrambles & horizontal glitch sparks
@@ -4452,9 +4594,9 @@
       ctx.clearRect(0, 0, w, h);
 
       for (let r = 0; r < rows; r++) {
-        const y = r * CELL_H + CELL_H * 0.5;
+        const y = r * ch + ch * 0.5;
         for (let c = 0; c < cols; c++) {
-          const x = c * CELL_W + CELL_W * 0.5;
+          const x = c * cw + cw * 0.5;
           const i = r * cols + c;
 
           // Cursor heat & scramble trail
@@ -5266,27 +5408,33 @@
     plate.style.visibility = 'hidden';
     cut.style.opacity = '0';
 
+    cancelAnims(screen);
     screen.style.opacity = '1';
+    screen.style.visibility = 'visible';
     anim(flash, [
       { opacity: 0, offset: 0 },
-      { opacity: 0.55, offset: 0.25 },
+      { opacity: 0.48, offset: 0.25 },
       { opacity: 0, offset: 1 }
-    ], { duration: 600, easing: 'ease-out' });
+    ], { duration: isMobile() ? 380 : 600, easing: 'ease-out' });
 
     videos.forEach((v, k) => {
       cancelAnims(v);
       v.style.opacity = k === 0 ? '1' : '0';
+      v.style.transform = '';
     });
     anim(videos[0], [
-      { opacity: 0, transform: 'scale(1.06)' },
+      { opacity: 0, transform: 'scale(1.04)' },
       { opacity: 1, transform: 'scale(1)' }
-    ], { duration: 700, easing: EASE });
+    ], { duration: isMobile() ? 420 : 700, easing: EASE });
 
     playOnly(0);
     caseIn(0, true);
     preloadVideo(1);
 
-    await wait(700);
+    await wait(isMobile() ? 420 : 700);
+    cancelAnims(videos[0]);
+    videos[0].style.opacity = '1';
+    videos[0].style.transform = '';
     frame.classList.remove('glide');
     setBusy(false);
   }
@@ -5325,23 +5473,30 @@
     await wait(330);
 
     // 2. Smooth cinematic zoom-dive from Raushan hero into the laptop caseplate
-    document.documentElement.style.setProperty('--glide', '0.95s');
+    const mob = isMobile();
+    document.documentElement.style.setProperty('--glide', mob ? '0.45s' : '0.95s');
     frame.classList.add('glide');
     place('case');
 
     cancelAnims(cut);
-    anim(cut, [
+    anim(cut, mob ? [
+      { opacity: 1, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(1.12)' }
+    ] : [
       { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' },
       { opacity: 0, transform: 'scale(1.22)', filter: 'blur(8px)' }
-    ], { duration: 680, easing: GLIDE_EASE });
+    ], { duration: mob ? 380 : 680, easing: GLIDE_EASE });
 
     cancelAnims(caseplate);
-    anim(caseplate, [
+    anim(caseplate, mob ? [
+      { opacity: 0, transform: 'scale(0.95)' },
+      { opacity: 1, transform: 'scale(1)' }
+    ] : [
       { opacity: 0, transform: 'scale(0.92)', filter: 'blur(10px)' },
       { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }
-    ], { duration: 850, easing: GLIDE_EASE });
+    ], { duration: mob ? 420 : 850, easing: GLIDE_EASE });
 
-    await wait(860);
+    await wait(mob ? 430 : 860);
     caseplate.style.opacity = '1';
     caseplate.style.transform = '';
     caseplate.style.filter = '';
@@ -5380,11 +5535,15 @@
     ], { duration: 420, easing: 'ease-out' });
 
     // 4. In new video
+    cancelAnims(screen);
+    screen.style.opacity = '1';
+    screen.style.visibility = 'visible';
     cancelAnims(videos[next]);
+    videos[next].style.opacity = '1';
     anim(videos[next], [
       { opacity: 0, transform: 'scale(1.04)' },
       { opacity: 1, transform: 'scale(1)' }
-    ], { duration: 500, easing: EASE });
+    ], { duration: isMobile() ? 320 : 500, easing: EASE });
 
     // 5. Play, UI in, preload next
     playOnly(next);
@@ -5392,7 +5551,10 @@
     preloadVideo(next + 1);
 
     // 6. Release
-    await wait(520);
+    await wait(isMobile() ? 340 : 520);
+    cancelAnims(videos[next]);
+    videos[next].style.opacity = '1';
+    videos[next].style.transform = '';
     setBusy(false);
   }
 
@@ -5408,32 +5570,42 @@
     anim(screen, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: EASE });
 
     // 2. Glide back
+    const mob = isMobile();
     document.body.classList.remove('is-case');
     document.body.classList.remove('case-interactive');
-    document.documentElement.style.setProperty('--glide', '0.9s');
+    document.documentElement.style.setProperty('--glide', mob ? '0.45s' : '0.9s');
     frame.classList.add('glide');
     place('hero');
 
     // 3. Unhide plate & fade cutout in
     plate.style.visibility = 'visible';
     cancelAnims(cut);
-    anim(cut, [
+    anim(cut, mob ? [
+      { opacity: 0, transform: 'scale(1.08)' },
+      { opacity: 1, transform: 'scale(1)' }
+    ] : [
       { opacity: 0, transform: 'scale(1.14)', filter: 'blur(6px)' },
       { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' }
-    ], { duration: 750, delay: 120, easing: EASE });
+    ], { duration: mob ? 420 : 750, delay: mob ? 40 : 120, easing: EASE });
 
     // 4. Blurred zoom-out reveal
     cancelAnims(caseplate);
-    anim(caseplate, [
+    anim(caseplate, mob ? [
+      { opacity: 1 },
+      { opacity: 0 }
+    ] : [
       { opacity: 1, filter: 'blur(0px)' },
       { opacity: 0, filter: 'blur(12px)' }
-    ], { duration: 800, easing: GLIDE_EASE });
+    ], { duration: mob ? 380 : 800, easing: GLIDE_EASE });
 
     cancelAnims(plate);
-    anim(plate, [
+    anim(plate, mob ? [
+      { transform: 'scale(1.06)' },
+      { transform: 'scale(1)' }
+    ] : [
       { transform: 'scale(1.12)', filter: 'blur(8px)' },
       { transform: 'scale(1)', filter: 'blur(0px)' }
-    ], { duration: 900, easing: EASE });
+    ], { duration: mob ? 440 : 900, easing: EASE });
 
     // 5. Hero in
     await wait(250);
@@ -5473,13 +5645,17 @@
     });
 
     // 6. Release
-    await wait(750);
+    await wait(mob ? 420 : 750);
+    cancelAnims(screen);
+    screen.style.opacity = '0';
     cancelAnims(cut);
     cut.style.opacity = '1';
-    cancelAnims(wm);
-    wm.style.opacity = '1';
-    cancelAnims(script);
-    script.style.opacity = '1';
+    cut.style.transform = '';
+    cut.style.filter = '';
+    [wm, mWm, script, mScript].forEach(el => {
+      cancelAnims(el);
+      el.style.opacity = '1';
+    });
     mode = 'hero';
     frame.classList.remove('glide');
     setBusy(false);
@@ -6027,20 +6203,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
   function resize() {
     viewW = Math.max(1, container.clientWidth);
     viewH = Math.max(1, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMob = window.innerWidth <= 820;
+    renderer.setPixelRatio(isMob ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(viewW, viewH, false);
     const aspect = viewW / viewH;
-    const isMob = window.innerWidth <= 820;
-    let vh = CARD_H / (isMob ? 0.38 : 0.50);
-    if (vh * aspect < CARD_W / 0.72) vh = (CARD_W / 0.72) / aspect;
+    let vh = CARD_H / (isMob ? 0.21 : 0.50);
+    if (vh * aspect < CARD_W / (isMob ? 0.34 : 0.72)) vh = (CARD_W / (isMob ? 0.34 : 0.72)) / aspect;
     const vw = vh * aspect;
     camera.aspect = aspect;
     camera.position.set(0, 0, vh / 2 / Math.tan((FOV * Math.PI) / 360));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
 
-    sim.anchor.set(isMob ? vw * 0.24 : vw * 0.30, vh / 2 + 0.15, 0);
-    const targetTop = vh / 2 - vh * (isMob ? 0.26 : 0.30);
+    sim.anchor.set(isMob ? vw * 0.34 : vw * 0.30, vh / 2 + 0.15, 0);
+    const targetTop = vh / 2 - vh * (isMob ? 0.145 : 0.30);
     const totalLen = Math.max(0.8, sim.anchor.y - (targetTop + (hangY - CARD_H / 2)));
     sim.rest = totalLen / JOINTS;
     if (!placed) {
@@ -6283,7 +6459,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
     last = now;
     elapsed += dt;
-    if (!document.body.classList.contains('is-case')) {
+    if (!document.body.classList.contains('is-case') && !document.body.classList.contains('busy')) {
       stepPhysics(dt, elapsed);
       cardGroup.position.copy(sim.body.pos);
       cardGroup.quaternion.copy(sim.body.q);
