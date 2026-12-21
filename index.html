@@ -241,7 +241,8 @@
 
   .cut img.talk {
     opacity: 0;
-    transition: opacity 180ms ease-in-out;
+    transition: opacity 280ms cubic-bezier(.4, 0, .2, 1);
+    backface-visibility: hidden;
   }
 
   .cut.is-talking img.talk {
@@ -2928,8 +2929,8 @@
         cut.classList.remove('is-talking');
       }
       const delay = talking
-        ? 450 + Math.random() * 480
-        : 1100 + Math.random() * 1500;
+        ? 700 + Math.random() * 520
+        : 1400 + Math.random() * 1200;
       setTimeout(scheduleHeroTalk, delay);
     }
     setTimeout(scheduleHeroTalk, 1300);
@@ -3236,16 +3237,14 @@
 
   function stepHeroMotion(now) {
     if (!RM && mode === 'hero' && !busy && entered) {
-      hCurX += (hTargetX - hCurX) * 0.06;
-      hCurY += (hTargetY - hCurY) * 0.06;
-      const breathY = Math.sin(now * 0.0017) * 5.0;
-      const talkNodY = Math.sin(now * 0.0046) * Math.max(0, Math.sin(now * 0.0009)) * 2.2;
-      const typeTapX = Math.sin(now * 0.009) * Math.max(0, Math.sin(now * 0.0011)) * 0.9;
-      const breathS = 1 + Math.sin(now * 0.0017) * 0.006;
-      const tiltR = Math.sin(now * 0.0011) * 0.45 + Math.sin(now * 0.0032) * 0.35 + hCurX * 1.1;
+      hCurX += (hTargetX - hCurX) * 0.045;
+      hCurY += (hTargetY - hCurY) * 0.045;
+      const breathY = Math.sin(now * 0.0012) * 3.5;
+      const breathS = 1 + Math.sin(now * 0.0012) * 0.004;
+      const tiltR = Math.sin(now * 0.00075) * 0.3 + hCurX * 0.75;
 
       cut.style.transform =
-        `translate3d(${(hCurX * 16 + typeTapX).toFixed(2)}px, ${(hCurY * 8 + breathY + talkNodY).toFixed(2)}px, 0) ` +
+        `translate3d(${(hCurX * 12).toFixed(2)}px, ${(hCurY * 6 + breathY).toFixed(2)}px, 0) ` +
         `rotate(${tiltR.toFixed(2)}deg) scale(${breathS.toFixed(4)})`;
 
       if (!script.getAnimations().length) {
