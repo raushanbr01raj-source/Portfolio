@@ -2410,6 +2410,51 @@
   .peek-rating__tip[data-show='true'] {
     opacity: 1;
   }
+  /* Hide old static PNG badge — replaced by live 3D Three.js Lanyard */
+  .badge,
+  .m-badge {
+    display: none !important;
+  }
+
+  .lanyard-3d {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(46vw, 560px);
+    height: min(92vh, 840px);
+    z-index: 16;
+    pointer-events: none;
+    transition: opacity .35s cubic-bezier(.2,.8,.2,1), transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .lanyard-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
+  }
+
+  body.is-case .lanyard-3d,
+  body.busy .lanyard-3d {
+    opacity: 0;
+    transform: translateY(-28px);
+    pointer-events: none;
+  }
+
+  body.is-case .lanyard-3d canvas,
+  body.busy .lanyard-3d canvas {
+    pointer-events: none;
+  }
+
+  @media (max-width: 820px) {
+    .lanyard-3d {
+      right: 0;
+      top: calc(env(safe-area-inset-top, 0px) + 52px);
+      width: 52vw;
+      height: 46dvh;
+      z-index: 14;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2826,6 +2871,9 @@
     </div>
   </div>
 </div>
+
+<!-- Live 3D Three.js Lanyard Student Card -->
+<div class="lanyard-3d" id="lanyardMount" aria-label="Interactive 3D Student ID Card"></div>
 
 <script>
 (() => {
@@ -4962,6 +5010,709 @@
   });
 
   setTimeout(() => runEntrance(), 4000);
+})();
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+(() => {
+  const container = document.getElementById('lanyardMount');
+  if (!container) return;
+
+  const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CARD_W = 1.6;
+  const CARD_H = 2.25;
+  const THICKNESS = 0.02;
+  const BEVEL = 0.008;
+  const JOINTS = 4;
+  const NODE_WEIGHT = 1 / 0.05;
+  const MAX_STEP = 1 / 960;
+  const ITERATIONS = 2;
+  const SAMPLES = 64;
+  const FOV = 26;
+  const STRAP_WIDTH = 0.24;
+  const RING_RADIUS = 0.092;
+  const RING_TUBE = 0.013;
+  const EYELET_RADIUS = 0.036;
+  const CLAMP_BODY = 0.145;
+  const FLIP_SPIN = 9;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch {
+    return;
+  }
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const canvas = renderer.domElement;
+  container.appendChild(canvas);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+
+  // Clean studio lighting (matches green studio vibe with crisp highlights)
+  const amb = new THREE.AmbientLight(0xdff7ec, 0.9);
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(-2.5, 4, 6);
+  const fill = new THREE.DirectionalLight(0x8ff0c1, 0.65);
+  fill.position.set(3.5, -1, 4);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.9);
+  rim.position.set(0, 3, -5);
+  scene.add(amb, key, fill, rim);
+
+  // Draw crisp 1024x1440 Front & Back card textures
+  const frontCanvas = document.createElement('canvas');
+  frontCanvas.width = 1024;
+  frontCanvas.height = 1440;
+  const backCanvas = document.createElement('canvas');
+  backCanvas.width = 1024;
+  backCanvas.height = 1440;
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function paintFront(photoImg) {
+    const c = frontCanvas.getContext('2d');
+    const W = frontCanvas.width, H = frontCanvas.height;
+    // White card base
+    c.fillStyle = '#f8faf9';
+    c.fillRect(0, 0, W, H);
+
+    // Top emerald accent strip
+    const grad = c.createLinearGradient(0, 0, W, 240);
+    grad.addColorStop(0, '#0b2f20');
+    grad.addColorStop(1, '#165a3e');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, W, 220);
+
+    // Subtle hole slot indicator ring
+    c.fillStyle = 'rgba(255,255,255,0.12)';
+    roundRect(c, W / 2 - 110, 56, 220, 44, 22);
+    c.fill();
+
+    // Header text
+    c.fillStyle = '#ffffff';
+    c.font = '900 84px "Inter Tight", sans-serif';
+    c.textAlign = 'left';
+    c.fillText('STUDENT', 64, 338);
+    c.fillText('CARD', 64, 422);
+
+    c.fillStyle = '#0f4730';
+    c.font = '800 50px "Inter Tight", sans-serif';
+    c.textAlign = 'right';
+    c.fillText('2026', W - 64, 420);
+
+    // Divider + role
+    c.strokeStyle = '#141615';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(64, 462);
+    c.lineTo(W - 64, 462);
+    c.stroke();
+
+    c.fillStyle = '#1a5a40';
+    c.font = '800 32px "Inter Tight", sans-serif';
+    c.textAlign = 'left';
+    c.fillText('B.TECH CSE  //  GNIOT', 64, 514);
+
+    // Rounded portrait frame
+    const px = W / 2 - 190, py = 558, pw = 380, ph = 420;
+    c.fillStyle = '#dfe9e4';
+    roundRect(c, px, py, pw, ph, 28);
+    c.fill();
+    if (photoImg) {
+      c.save();
+      roundRect(c, px, py, pw, ph, 28);
+      c.clip();
+      const s = Math.max(pw / photoImg.width, ph / photoImg.height);
+      const dw = photoImg.width * s, dh = photoImg.height * s;
+      c.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) * 0.16, dw, dh);
+      c.restore();
+    }
+    c.strokeStyle = '#0f4730';
+    c.lineWidth = 6;
+    roundRect(c, px, py, pw, ph, 28);
+    c.stroke();
+
+    // Detail rows
+    const rows = [
+      ['NAME', 'RAUSHAN RAJ'],
+      ['YEAR', '2ND YR (2026–29)'],
+      ['GITHUB', 'RAUSHANBR01RAJ-SOURCE'],
+      ['EMAIL', 'RAUSHANBR01RAJ@GMAIL.COM']
+    ];
+    let ry = 1066;
+    rows.forEach(([k, v]) => {
+      c.fillStyle = '#4f5e57';
+      c.font = '800 28px "Inter Tight", sans-serif';
+      c.textAlign = 'left';
+      c.fillText(k, 64, ry);
+
+      c.fillStyle = '#0d0f0e';
+      c.font = k === 'EMAIL' || k === 'GITHUB' ? '700 27px "Inter Tight", sans-serif' : '800 32px "Inter Tight", sans-serif';
+      c.textAlign = 'right';
+      c.fillText(v, W - 64, ry);
+
+      c.strokeStyle = '#8fa399';
+      c.lineWidth = 3;
+      c.setLineDash([6, 8]);
+      c.beginPath();
+      c.moveTo(64, ry + 20);
+      c.lineTo(W - 64, ry + 20);
+      c.stroke();
+      c.setLineDash([]);
+      ry += 78;
+    });
+
+    // Bottom ID chip line
+    c.fillStyle = '#0b2f20';
+    c.fillRect(0, H - 72, W, 72);
+    c.fillStyle = '#9cf5c9';
+    c.font = '700 24px ui-monospace, Menlo, monospace';
+    c.textAlign = 'center';
+    c.fillText('TAP CARD TO FLIP  •  DRAG TO SWING', W / 2, H - 28);
+  }
+
+  function paintBack() {
+    const c = backCanvas.getContext('2d');
+    const W = backCanvas.width, H = backCanvas.height;
+    const bg = c.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#09261a');
+    bg.addColorStop(0.55, '#0f3d29');
+    bg.addColorStop(1, '#082016');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, W, H);
+
+    // Subtle border
+    c.strokeStyle = 'rgba(156, 245, 201, 0.35)';
+    c.lineWidth = 6;
+    roundRect(c, 42, 42, W - 84, H - 84, 38);
+    c.stroke();
+
+    c.fillStyle = '#9cf5c9';
+    c.font = '800 30px ui-monospace, Menlo, monospace';
+    c.textAlign = 'center';
+    c.fillText('DEVELOPER PASS // 2026', W / 2, 245);
+
+    c.fillStyle = '#ffffff';
+    c.font = '900 108px "Inter Tight", sans-serif';
+    c.fillText('RAUSHAN', W / 2, 370);
+
+    c.fillStyle = 'rgba(255,255,255,0.72)';
+    c.font = '600 32px "Inter Tight", sans-serif';
+    c.fillText('B.Tech CSE · Lateral Entry (2026–29)', W / 2, 434);
+
+    // Info blocks
+    const blocks = [
+      ['INTERNSHIP', 'C-DAC, Patna — Python Programming'],
+      ['DIPLOMA CSE', 'SBTE, Bihar · 7.89 CGPA (2023–26)'],
+      ['CORE SKILLS', 'C · Java · Python · JS · HTML · CSS'],
+      ['PROJECTS', 'MindPath · Gram Panchayat · Cafe MS'],
+      ['LOCATION', 'Greater Delhi, India']
+    ];
+    let y = 580;
+    blocks.forEach(([lbl, val]) => {
+      c.fillStyle = 'rgba(156,245,201,0.1)';
+      roundRect(c, 84, y - 58, W - 168, 128, 18);
+      c.fill();
+      c.strokeStyle = 'rgba(156,245,201,0.28)';
+      c.lineWidth = 2.5;
+      c.stroke();
+
+      c.fillStyle = '#7debb4';
+      c.font = '800 24px ui-monospace, Menlo, monospace';
+      c.textAlign = 'left';
+      c.fillText(lbl, 118, y - 10);
+
+      c.fillStyle = '#ffffff';
+      c.font = '700 32px "Inter Tight", sans-serif';
+      c.fillText(val, 118, y + 40);
+      y += 156;
+    });
+  }
+
+  paintFront(null);
+  paintBack();
+
+  const frontTex = new THREE.CanvasTexture(frontCanvas);
+  frontTex.colorSpace = THREE.SRGBColorSpace;
+  const backTex = new THREE.CanvasTexture(backCanvas);
+  backTex.colorSpace = THREE.SRGBColorSpace;
+
+  // Load Raushan's real photo onto the front card
+  const photo = new Image();
+  photo.onload = () => {
+    paintFront(photo);
+    frontTex.needsUpdate = true;
+  };
+  photo.src = 'raushan-photo.jpg';
+
+  // Woven strap texture
+  const strapCanvas = document.createElement('canvas');
+  strapCanvas.width = 192;
+  strapCanvas.height = 384;
+  {
+    const sc = strapCanvas.getContext('2d');
+    sc.fillStyle = '#0c2319';
+    sc.fillRect(0, 0, 192, 384);
+    sc.fillStyle = 'rgba(156,245,201,0.08)';
+    for (let y = 0; y < 384; y += 6) sc.fillRect(0, y, 192, 2);
+    sc.fillStyle = 'rgba(156,245,201,0.45)';
+    for (let y = 0; y < 384; y += 18) {
+      sc.fillRect(14, y, 4, 10);
+      sc.fillRect(174, y, 4, 10);
+    }
+  }
+  const strapTex = new THREE.CanvasTexture(strapCanvas);
+  strapTex.colorSpace = THREE.SRGBColorSpace;
+  strapTex.wrapS = THREE.ClampToEdgeWrapping;
+  strapTex.wrapT = THREE.RepeatWrapping;
+
+  // Card rounded geometry with punch slot
+  const traceRounded = (path, x, y, w, h, r) => {
+    const k = r * 0.4477;
+    path.moveTo(x + r, y);
+    path.lineTo(x + w - r, y);
+    path.bezierCurveTo(x + w - k, y, x + w, y + k, x + w, y + r);
+    path.lineTo(x + w, y + h - r);
+    path.bezierCurveTo(x + w, y + h - k, x + w - k, y + h, x + w - r, y + h);
+    path.lineTo(x + r, y + h);
+    path.bezierCurveTo(x + k, y + h, x, y + h - k, x, y + h - r);
+    path.lineTo(x, y + r);
+    path.bezierCurveTo(x, y + k, x + k, y, x + r, y);
+  };
+
+  const outline = new THREE.Shape();
+  traceRounded(outline, -CARD_W / 2 + BEVEL, -CARD_H / 2 + BEVEL, CARD_W - BEVEL * 2, CARD_H - BEVEL * 2, 0.14);
+  const hole = new THREE.Path();
+  traceRounded(hole, -0.17, CARD_H / 2 - 0.165, 0.34, 0.075, 0.037);
+  outline.holes.push(hole);
+
+  const bodyGeo = new THREE.ExtrudeGeometry(outline, {
+    depth: THICKNESS,
+    bevelEnabled: true,
+    bevelThickness: BEVEL,
+    bevelSize: BEVEL,
+    bevelSegments: 4,
+    curveSegments: 20
+  });
+  bodyGeo.translate(0, 0, -THICKNESS / 2);
+
+  const faceGeo = new THREE.ShapeGeometry(outline, 20);
+  const posAttr = faceGeo.getAttribute('position');
+  const uvAttr = faceGeo.getAttribute('uv');
+  for (let i = 0; i < posAttr.count; i++) {
+    uvAttr.setXY(i, (posAttr.getX(i) + CARD_W / 2) / CARD_W, (posAttr.getY(i) + CARD_H / 2) / CARD_H);
+  }
+  uvAttr.needsUpdate = true;
+
+  const frontMat = new THREE.MeshPhysicalMaterial({ map: frontTex, roughness: 0.34, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.08 });
+  const backMat = new THREE.MeshPhysicalMaterial({ map: backTex, roughness: 0.36, metalness: 0.15, clearcoat: 0.85, clearcoatRoughness: 0.1 });
+  const edgeMat = new THREE.MeshPhysicalMaterial({ color: 0xe6ece9, roughness: 0.3, clearcoat: 1 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0xdce1e7, metalness: 0.92, roughness: 0.18 });
+  const bandMat = new THREE.MeshPhysicalMaterial({ map: strapTex, roughness: 0.72, side: THREE.DoubleSide });
+
+  const cardGroup = new THREE.Group();
+  const bodyMesh = new THREE.Mesh(bodyGeo, edgeMat);
+  const frontMesh = new THREE.Mesh(faceGeo, frontMat);
+  const backMesh = new THREE.Mesh(faceGeo.clone(), backMat);
+  frontMesh.position.z = THICKNESS / 2 + BEVEL + 0.0008;
+  backMesh.rotation.y = Math.PI;
+  backMesh.position.z = -(THICKNESS / 2 + BEVEL + 0.0008);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, RING_TUBE, 16, 48), metalMat);
+  ring.rotation.y = Math.PI / 2 - 0.6;
+  const ringY = CARD_H / 2 - 0.055;
+  const hangY = ringY + RING_RADIUS;
+  ring.position.set(0, ringY, 0);
+  cardGroup.add(bodyMesh, frontMesh, backMesh, ring);
+  scene.add(cardGroup);
+
+  // Clamp & eyelet
+  const clampShape = new THREE.Shape();
+  traceRounded(clampShape, -STRAP_WIDTH * 0.56, -CLAMP_BODY / 2, STRAP_WIDTH * 1.12, CLAMP_BODY, 0.024);
+  const clampGeo = new THREE.ExtrudeGeometry(clampShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4 });
+  clampGeo.translate(0, 0, -0.01);
+  const clampGroup = new THREE.Group();
+  const clampMesh = new THREE.Mesh(clampGeo, metalMat);
+  clampMesh.position.y = EYELET_RADIUS + CLAMP_BODY / 2 - 0.004;
+  const eyelet = new THREE.Mesh(new THREE.TorusGeometry(EYELET_RADIUS, 0.0105, 12, 32), metalMat);
+  clampGroup.add(clampMesh, eyelet);
+  scene.add(clampGroup);
+
+  // Band mesh
+  const bandGeo = new THREE.BufferGeometry();
+  const BAND_COLS = 4;
+  const BAND_OFF = [0, 0.15, 0.85, 1];
+  bandGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SAMPLES * BAND_COLS * 3), 3));
+  bandGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(SAMPLES * BAND_COLS * 3), 3));
+  bandGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(SAMPLES * BAND_COLS * 2), 2));
+  const idxArr = [];
+  for (let i = 0; i < SAMPLES - 1; i++) {
+    for (let c = 0; c < BAND_COLS - 1; c++) {
+      const a = i * BAND_COLS + c;
+      idxArr.push(a, a + BAND_COLS, a + 1, a + 1, a + BAND_COLS, a + BAND_COLS + 1);
+    }
+  }
+  bandGeo.setIndex(idxArr);
+  const bandMesh = new THREE.Mesh(bandGeo, bandMat);
+  bandMesh.frustumCulled = false;
+  scene.add(bandMesh);
+
+  // Rope + rigid body physics (from React Bits Lanyard)
+  const sim = {
+    nodes: Array.from({ length: JOINTS + 1 }, () => new THREE.Vector3()),
+    prev: Array.from({ length: JOINTS + 1 }, () => new THREE.Vector3()),
+    vel: Array.from({ length: JOINTS + 1 }, () => new THREE.Vector3()),
+    len: new Float64Array(JOINTS),
+    imp: new Float64Array(JOINTS),
+    rest: 0.45,
+    anchor: new THREE.Vector3(),
+    body: {
+      pos: new THREE.Vector3(),
+      prev: new THREE.Vector3(),
+      vel: new THREE.Vector3(),
+      q: new THREE.Quaternion(),
+      prevQ: new THREE.Quaternion(),
+      ang: new THREE.Vector3(),
+      mass: 1,
+      invI: new THREE.Vector3(12 / (CARD_H * CARD_H), 12 / (CARD_W * CARD_W), 12 / (CARD_W * CARD_W + CARD_H * CARD_H)),
+      hang: new THREE.Vector3(0, hangY, 0)
+    },
+    grab: null,
+    turn: 0,
+    twist: 0,
+    twistRaw: 0
+  };
+
+  const sA = new THREE.Vector3(), sB = new THREE.Vector3(), sC = new THREE.Vector3();
+  const sD = new THREE.Vector3(), sE = new THREE.Vector3(), sF = new THREE.Vector3(), sG = new THREE.Vector3();
+  const sPin = new THREE.Vector3(), sQ = new THREE.Quaternion(), sR = new THREE.Quaternion();
+
+  const applyInvI = (b, v, out) => {
+    sR.copy(b.q).invert();
+    out.copy(v).applyQuaternion(sR);
+    out.set(out.x * b.invI.x, out.y * b.invI.y, out.z * b.invI.z);
+    return out.applyQuaternion(b.q);
+  };
+  const rotBody = (q, w) => {
+    const { x: qx, y: qy, z: qz, w: qw } = q;
+    q.x += 0.5 * (w.x * qw + w.y * qz - w.z * qy);
+    q.y += 0.5 * (w.y * qw + w.z * qx - w.x * qz);
+    q.z += 0.5 * (w.z * qw + w.x * qy - w.y * qx);
+    q.w += 0.5 * (-w.x * qx - w.y * qy - w.z * qz);
+    q.normalize();
+  };
+  const bodyWeight = (b, r, n) => {
+    const rn = sC.crossVectors(r, n);
+    return 1 / b.mass + rn.dot(applyInvI(b, rn, sD));
+  };
+  const pushBody = (b, r, imp) => {
+    b.pos.addScaledVector(imp, 1 / b.mass);
+    rotBody(b.q, applyInvI(b, sE.crossVectors(r, imp), sF));
+  };
+
+  function placeHanging(intro) {
+    sim.nodes[0].copy(sim.anchor);
+    for (let i = 1; i <= JOINTS; i++) {
+      sim.nodes[i].copy(sim.nodes[i - 1]);
+      if (intro) sim.nodes[i].x += sim.rest * 0.85;
+      else sim.nodes[i].y -= sim.rest;
+    }
+    sim.body.q.identity();
+    if (intro) sim.body.q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.72);
+    const off = sA.copy(sim.body.hang).applyQuaternion(sim.body.q);
+    sim.body.pos.copy(sim.nodes[JOINTS]).sub(off);
+    sim.body.prev.copy(sim.body.pos);
+    sim.body.prevQ.copy(sim.body.q);
+    sim.body.vel.set(0, 0, 0);
+    sim.body.ang.set(0, 0, 0);
+    for (let i = 0; i <= JOINTS; i++) {
+      sim.prev[i].copy(sim.nodes[i]);
+      sim.vel[i].set(0, 0, 0);
+    }
+    sim.len.fill(sim.rest);
+    sim.turn = 0; sim.twist = 0; sim.twistRaw = 0;
+  }
+
+  let viewW = 1, viewH = 1, placed = false;
+  function resize() {
+    viewW = Math.max(1, container.clientWidth);
+    viewH = Math.max(1, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(viewW, viewH, false);
+    const aspect = viewW / viewH;
+    const isMob = window.innerWidth <= 820;
+    let vh = CARD_H / (isMob ? 0.56 : 0.44);
+    if (vh * aspect < CARD_W / 0.72) vh = (CARD_W / 0.72) / aspect;
+    const vw = vh * aspect;
+    camera.aspect = aspect;
+    camera.position.set(0, 0, vh / 2 / Math.tan((FOV * Math.PI) / 360));
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+
+    sim.anchor.set(isMob ? vw * 0.08 : vw * 0.16, vh / 2 + 0.15, 0);
+    const targetTop = vh / 2 - vh * (isMob ? 0.24 : 0.34);
+    const totalLen = Math.max(0.8, sim.anchor.y - (targetTop + (hangY - CARD_H / 2)));
+    sim.rest = totalLen / JOINTS;
+    if (!placed) {
+      placeHanging(!RM);
+      placed = true;
+    } else {
+      sim.nodes[0].copy(sim.anchor);
+      sim.prev[0].copy(sim.anchor);
+    }
+  }
+  resize();
+  new ResizeObserver(resize).observe(container);
+
+  function stepPhysics(dt, time) {
+    const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6));
+    const h = dt / steps;
+    const grav = 38;
+    const windX = RM ? 0 : (Math.sin(time * 0.55) * 0.7 + Math.sin(time * 1.25 + 1.4) * 0.3) * 1.7;
+    const windZ = RM ? 0 : Math.sin(time * 0.41 + 0.6) * 1.1;
+    const b = sim.body;
+    const grab = sim.grab;
+
+    for (let s = 0; s < steps; s++) {
+      for (let i = 1; i < JOINTS; i++) {
+        const v = sim.vel[i];
+        v.y -= grav * h; v.x += windX * h; v.z += windZ * h;
+        sim.prev[i].copy(sim.nodes[i]);
+        sim.nodes[i].addScaledVector(v, h);
+      }
+      b.prev.copy(b.pos); b.prevQ.copy(b.q);
+
+      if (grab) {
+        const turn = sQ.copy(grab.rotation).multiply(sR.copy(b.q).invert());
+        if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
+        const tq = sA.set(turn.x, turn.y, turn.z).multiplyScalar(80);
+        tq.addScaledVector(b.ang, -6);
+        b.ang.addScaledVector(applyInvI(b, tq, sB), h);
+      }
+      const up = sA.set(0, 1, 0).applyQuaternion(b.q);
+      const front = sB.set(-up.x * up.z, -up.y * up.z, 1 - up.z * up.z);
+      if (front.lengthSq() > 1e-3) {
+        const facing = sD.set(0, 0, 1).applyQuaternion(b.q);
+        const raw = Math.atan2(sE.crossVectors(front, facing).dot(up), front.dot(facing));
+        let dRaw = raw - sim.twistRaw;
+        if (dRaw > Math.PI) dRaw -= Math.PI * 2;
+        else if (dRaw < -Math.PI) dRaw += Math.PI * 2;
+        sim.twist += dRaw; sim.twistRaw = raw;
+      }
+      if (!grab) {
+        const spin = b.ang.dot(up);
+        b.ang.addScaledVector(up, (28 * (sim.turn - sim.twist) - 3.2 * spin) * h);
+      }
+      b.vel.y -= grav * h; b.vel.x += windX * 0.35 * h; b.vel.z += windZ * 0.35 * h;
+      b.pos.addScaledVector(b.vel, h);
+      rotBody(b.q, sF.copy(b.ang).multiplyScalar(h));
+
+      sim.imp.fill(0);
+      if (grab) sPin.lerpVectors(grab.from, grab.target, (s + 1) / steps);
+      for (let it = 0; it < ITERATIONS; it++) {
+        for (let i = 0; i < JOINTS; i++) {
+          const a = sim.nodes[i];
+          const wa = i === 0 ? 0 : NODE_WEIGHT;
+          const last = i === JOINTS - 1;
+          const r = sG;
+          let end = sim.nodes[i + 1];
+          if (last) {
+            r.copy(b.hang).applyQuaternion(b.q);
+            end = sB.copy(b.pos).add(r);
+          }
+          const delta = sA.subVectors(end, a);
+          const dist = delta.length();
+          const stretch = dist - sim.rest;
+          if (stretch <= 0 || dist < 1e-9) continue;
+          const n = delta.divideScalar(dist);
+          const wb = last ? bodyWeight(b, r, n) : NODE_WEIGHT;
+          const rate = (dist - sim.len[i]) / h;
+          const tens = 150 * Math.tanh((380 * JOINTS * stretch) / 150) + 10 * JOINTS * stretch + 6 * JOINTS * Math.max(0, rate);
+          const room = tens * h * h - sim.imp[i];
+          if (room <= 0) continue;
+          const lam = Math.min(stretch / (wa + wb), room);
+          sim.imp[i] += lam;
+          if (wa) a.addScaledVector(n, lam * wa);
+          if (last) pushBody(b, r, n.multiplyScalar(-lam));
+          else end.addScaledVector(n, -lam * wb);
+        }
+        if (grab) {
+          const r = sG.copy(grab.local).applyQuaternion(b.q);
+          const delta = sA.copy(sPin).sub(b.pos).sub(r);
+          const dist = delta.length();
+          if (dist > 1e-9) {
+            const n = delta.divideScalar(dist);
+            pushBody(b, r, n.multiplyScalar(dist / bodyWeight(b, r, n)));
+          }
+        }
+      }
+
+      const nd = Math.exp(-2 * h), ld = Math.exp(-1.1 * h), ad = Math.exp(-1.8 * h);
+      for (let i = 1; i < JOINTS; i++) sim.vel[i].subVectors(sim.nodes[i], sim.prev[i]).divideScalar(h).multiplyScalar(nd);
+      b.vel.subVectors(b.pos, b.prev).divideScalar(h).multiplyScalar(ld);
+      const dq = sQ.copy(b.prevQ).invert().premultiply(b.q);
+      b.ang.set(dq.x, dq.y, dq.z).multiplyScalar((2 / h) * (dq.w < 0 ? -1 : 1) * ad);
+      sim.nodes[JOINTS].copy(b.hang).applyQuaternion(b.q).add(b.pos);
+      for (let i = 0; i < JOINTS; i++) sim.len[i] = sim.nodes[i].distanceTo(sim.nodes[i + 1]);
+    }
+    if (grab) grab.from.copy(grab.target);
+  }
+
+  const pts = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
+  const sides = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
+  const ctrl = [];
+  const curve = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal');
+  const mouth = new THREE.Vector3(), tuck = new THREE.Vector3();
+  const upV = new THREE.Vector3(), tanV = new THREE.Vector3(), toCam = new THREE.Vector3();
+  const acrV = new THREE.Vector3(), facV = new THREE.Vector3(), endV = new THREE.Vector3();
+  const basis = new THREE.Matrix4();
+
+  function updateBand() {
+    const hang = sim.nodes[JOINTS];
+    const reach = EYELET_RADIUS + CLAMP_BODY + 0.04;
+    let guide = JOINTS - 1;
+    while (guide > 0 && sim.nodes[guide].distanceTo(hang) < reach * 1.1) guide--;
+    upV.subVectors(sim.nodes[guide], hang);
+    if (upV.lengthSq() < 1e-8) upV.set(0, 1, 0).applyQuaternion(sim.body.q);
+    upV.normalize();
+    mouth.copy(hang).addScaledVector(upV, reach);
+    tuck.copy(hang).addScaledVector(upV, EYELET_RADIUS + CLAMP_BODY * 0.35);
+    ctrl.length = 0;
+    for (let i = 0; i <= guide; i++) ctrl.push(sim.nodes[i]);
+    ctrl.push(mouth, tuck);
+    curve.updateArcLengths();
+    for (let i = 0; i < SAMPLES; i++) curve.getPointAt(i / (SAMPLES - 1), pts[i]);
+
+    const pAttr = bandGeo.getAttribute('position');
+    const nAttr = bandGeo.getAttribute('normal');
+    const uAttr = bandGeo.getAttribute('uv');
+    const len = curve.getLength();
+    const restL = sim.rest * JOINTS;
+    const width = STRAP_WIDTH / Math.pow(Math.max(1, len / Math.max(restL, 0.001)), 0.32);
+    const reps = restL / (STRAP_WIDTH * 2);
+
+    for (let i = 0; i < SAMPLES; i++) {
+      tanV.subVectors(pts[Math.min(SAMPLES - 1, i + 1)], pts[Math.max(0, i - 1)]);
+      if (tanV.lengthSq() < 1e-12) tanV.set(0, -1, 0);
+      tanV.normalize();
+      toCam.subVectors(camera.position, pts[i]).normalize();
+      const s = sides[i].crossVectors(toCam, tanV);
+      if (s.lengthSq() < 1e-10) s.copy(i > 0 ? sides[i - 1] : sA.set(1, 0, 0));
+      s.normalize();
+      if (i > 0 && s.dot(sides[i - 1]) < 0) s.negate();
+      const ang = -sim.twist * Math.pow(i / (SAMPLES - 1), 1.3);
+      facV.crossVectors(tanV, s);
+      acrV.copy(s).multiplyScalar(Math.cos(ang)).addScaledVector(facV, Math.sin(ang));
+      facV.crossVectors(tanV, acrV);
+      const p = pts[i], v = (1 - i / (SAMPLES - 1)) * reps;
+      for (let c = 0; c < BAND_COLS; c++) {
+        const k = i * BAND_COLS + c;
+        const off = (BAND_OFF[c] - 0.5) * width;
+        pAttr.setXYZ(k, p.x + acrV.x * off, p.y + acrV.y * off, p.z + acrV.z * off);
+        nAttr.setXYZ(k, facV.x, facV.y, facV.z);
+        uAttr.setXY(k, BAND_OFF[c], v);
+      }
+    }
+    endV.copy(acrV);
+    pAttr.needsUpdate = true; nAttr.needsUpdate = true; uAttr.needsUpdate = true;
+
+    acrV.copy(endV).addScaledVector(upV, -endV.dot(upV)).normalize();
+    facV.crossVectors(acrV, upV).normalize();
+    basis.makeBasis(acrV, upV, facV);
+    clampGroup.quaternion.setFromRotationMatrix(basis);
+    clampGroup.position.copy(hang);
+  }
+
+  // Pointer interactions: drag, stretch, throw & click to flip!
+  const ray = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  let press = null;
+
+  const toPtr = e => {
+    const r = canvas.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+  };
+  const pick = () => {
+    cardGroup.updateMatrixWorld();
+    const hits = ray.intersectObjects([bodyMesh, frontMesh, backMesh], false);
+    return hits[0] || null;
+  };
+  function flip(pt) {
+    const b = sim.body;
+    const up = sA.set(0, 1, 0).applyQuaternion(b.q);
+    const dir = sim.turn > 0 ? -1 : 1;
+    sim.turn = sim.turn === 0 ? Math.PI * dir : 0;
+    b.ang.addScaledVector(up, FLIP_SPIN * dir);
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (document.body.classList.contains('is-case') || e.button > 0) return;
+    toPtr(e);
+    const hit = pick();
+    if (!hit) return;
+    e.stopPropagation();
+    e.preventDefault();
+    sim.grab = {
+      local: hit.point.clone().sub(sim.body.pos).applyQuaternion(sim.body.q.clone().invert()),
+      rotation: sim.body.q.clone(),
+      reach: hit.distance,
+      from: hit.point.clone(),
+      target: hit.point.clone()
+    };
+    press = { x: e.clientX, y: e.clientY, t: performance.now(), pt: hit.point.clone() };
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    canvas.style.cursor = 'grabbing';
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    toPtr(e);
+    if (sim.grab) {
+      e.stopPropagation();
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 7) press = null;
+      ray.ray.at(sim.grab.reach, sim.grab.target);
+      return;
+    }
+    if (e.pointerType !== 'touch') canvas.style.cursor = pick() ? 'grab' : '';
+  });
+
+  const endDrag = e => {
+    if (!sim.grab) return;
+    sim.grab = null;
+    if (press && e.type === 'pointerup' && performance.now() - press.t < 420) flip(press.pt);
+    press = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch {}
+    canvas.style.cursor = '';
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  let last = performance.now(), elapsed = 0;
+  function loop(now) {
+    const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
+    last = now;
+    elapsed += dt;
+    if (!document.body.classList.contains('is-case')) {
+      stepPhysics(dt, elapsed);
+      cardGroup.position.copy(sim.body.pos);
+      cardGroup.quaternion.copy(sim.body.q);
+      updateBand();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
