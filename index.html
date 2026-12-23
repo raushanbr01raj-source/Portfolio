@@ -1696,13 +1696,13 @@
       top: auto;
     }
 
-    body.is-case .t3,
-    body.is-case .t4 {
+    body.is-case .t2,
+    body.is-case .t3 {
       display: none;
     }
 
     body.is-case .t1,
-    body.is-case .t2 {
+    body.is-case .t4 {
       flex: 0 0 auto;
       padding: 0 16px;
     }
@@ -1720,15 +1720,22 @@
 
     .m-wm {
       position: absolute;
-      left: 4vw;
-      width: 92vw;
-      top: calc(env(safe-area-inset-top, 0px) + 60px);
-      height: auto;
+      left: 3vw;
+      width: 94vw;
+      top: calc(env(safe-area-inset-top, 0px) + 54px);
+      height: 20vw;
       overflow: visible;
       z-index: 12;
-      pointer-events: none;
+      pointer-events: auto;
+      touch-action: none;
       transition: opacity .3s ease;
       will-change: transform, opacity, clip-path;
+    }
+
+    .m-wm canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .m-wm text {
@@ -3034,16 +3041,9 @@
 <div class="ui" id="ui">
   <!-- Mobile-only clones -->
   <div class="m-only m-badge" id="mBadgeWrap"></div>
-  <svg class="m-only m-wm pre" id="mWm" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="mWmGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
-        <stop offset="0.5" stop-color="#f1f5f3" stop-opacity="0.9"/>
-        <stop offset="1" stop-color="#d7e6de" stop-opacity="0.3"/>
-      </linearGradient>
-    </defs>
-    <text x="10" y="210" textLength="1420" lengthAdjust="spacingAndGlyphs" fill="url(#mWmGrad)">RAUSHAN</text>
-  </svg>
+  <div class="m-only m-wm pre" id="mWm" role="img" aria-label="RAUSHAN">
+    <canvas id="mWmCanvas"></canvas>
+  </div>
   <div class="m-only m-script pre" id="mScript">web-developer</div>
 
   <!-- Top Nav -->
@@ -3174,6 +3174,7 @@
         <div class="modal-row"><span>INSTAGRAM</span><a href="https://instagram.com/_._.raushan.__" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;text-underline-offset:3px;">@_._.raushan.__</a></div>
         <div class="modal-row"><span>LINKEDIN</span><a href="https://www.linkedin.com/in/raushan-raj-81494a312/" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;text-underline-offset:3px;">Raushan Raj</a></div>
         <div class="modal-row"><span>GITHUB</span><a href="https://github.com/raushanbr01raj-source" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;text-underline-offset:3px;">raushanbr01raj-source</a></div>
+        <div class="modal-row"><span>PHONE</span><a href="tel:+918227824658" style="font-weight:700;text-decoration:underline;text-underline-offset:3px;">+91 8227824658</a></div>
         <div class="modal-row"><span>LOCATION</span><b>Greater Delhi · Remote Worldwide</b></div>
       </div>
     </div>
@@ -3193,8 +3194,12 @@
           <span>Mastering in Python Programming</span>
         </div>
         <div class="edu-item">
+          <strong>12th Standard — BSEB Board</strong>
+          <span>Intermediate (Class 12th) · 2021–2023</span>
+        </div>
+        <div class="edu-item">
           <strong>10th Standard — CBSE</strong>
-          <span>Secondary School Examination</span>
+          <span>Secondary School Examination · Passing Year: 2021</span>
         </div>
       </div>
       <div class="skill-pills" aria-label="Skills">
@@ -3273,23 +3278,23 @@
     {
       video: R2 + 'living-portrait-hero.mp4',
       title: 'MINDPATH',
-      rows: ['ADAPTIVE MCQ APP', 'STUDENT PROJECT', '2026'],
+      rows: ['ADAPTIVE MCQ APP', 'PYTHON · HTML · CSS · JS', '2026'],
       key: '// mindpath',
-      text: '— an adaptive MCQ learning app that tracks accuracy & consistency, detects weak topics, and generates targeted practice sets.'
+      text: '— an adaptive MCQ learning app that tracks accuracy & consistency, detects weak topics, and generates targeted practice sets. Built with Python, HTML, CSS & JS.'
     },
     {
       video: R2 + 'vell-lookbook.mp4',
       title: 'GRAM PANCHAYAT PORTAL',
-      rows: ['GRIEVANCE PORTAL', 'ACADEMIC PROJECT', '2025'],
+      rows: ['GRIEVANCE PORTAL', 'HTML · CSS · JS · SQL', '2025'],
       key: '// gram panchayat portal',
-      text: '— a civic portal where villagers raise & track complaints, and Mukhiya/Ward admins resolve them with live notifications.'
+      text: '— a civic portal where villagers raise & track complaints, and Mukhiya/Ward admins resolve them with live notifications. Built with HTML, CSS, JS & SQL.'
     },
     {
       video: R2 + 'vasari-vhs-hero.mp4',
       title: 'CAFE MANAGEMENT SYSTEM',
-      rows: ['FULL-STACK', 'ACADEMIC PROJECT', '2025'],
+      rows: ['FULL-STACK PROJECT', 'PYTHON · HTML · CSS · JS', '2025'],
       key: '// cafe management system',
-      text: '— an ordering and billing web app built to manage menus, table orders, and daily cafe operations.'
+      text: '— an ordering and billing web app built to manage menus, table orders, and daily cafe operations. Built with Python, HTML, CSS & JS.'
     }
   ];
 
@@ -4677,23 +4682,25 @@
     requestAnimationFrame(frame);
   })();
 
-  // TechText vanilla port (React Bits) on the giant "RAUSHAN" background wordmark
-  (() => {
-    const container = document.getElementById('wm');
-    const canvas = document.getElementById('wmCanvas');
+  // TechText vanilla port (React Bits) on the giant "RAUSHAN" wordmark (desktop + mobile)
+  function initTechText(containerId, canvasId, mobileInstance) {
+    const container = document.getElementById(containerId);
+    const canvas = document.getElementById(canvasId);
     const ctx = canvas && canvas.getContext('2d');
     if (!container || !canvas || !ctx) return;
 
     const TEXT = 'RAUSHAN';
     const FONT_FAMILY = "'Inter Tight', sans-serif";
     const FONT_WEIGHT = 900;
-    const DASH = [5, 3];
-    const STROKE_W = 2;
-    const SPECKS = 16;
+    const DASH = mobileInstance ? [3, 2] : [5, 3];
+    const STROKE_W = mobileInstance ? 1.5 : 2;
+    const SPECKS = mobileInstance ? 10 : 16;
     const SPRING = 320;
     const KICK_DECAY = 0.62;
     const ACCENT = '#9cf5c9';
-    const LABEL_FONT = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    const LABEL_FONT = mobileInstance
+      ? '9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+      : '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
     const noise = (...vals) => {
       let h = 2166136261;
@@ -4767,8 +4774,8 @@
 
     function ensureLayout() {
       const cw = Math.max(200, Math.round(container.offsetWidth || 1440));
-      const ch = Math.max(100, Math.round(container.offsetHeight || 260));
-      const curDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ch = Math.max(60, Math.round(container.offsetHeight || 260));
+      const curDpr = Math.min(window.devicePixelRatio || 1, mobileInstance ? 1.5 : 2);
       const key = `${cw}|${ch}|${curDpr}`;
       if (key === layoutKey && view) return view;
       layoutKey = key;
@@ -4994,7 +5001,8 @@
     function tick(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
-      if (!isMobile() && mode === 'hero') {
+      const activeForViewport = mobileInstance ? isMobile() : !isMobile();
+      if (activeForViewport && mode === 'hero') {
         const v = ensureLayout();
         const damping = 2 * Math.sqrt(SPRING) * 0.56;
         pulse += dt;
@@ -5087,7 +5095,9 @@
     }
     window.addEventListener('resize', () => { layoutKey = ''; });
     requestAnimationFrame(tick);
-  })();
+  }
+  initTechText('wm', 'wmCanvas', false);
+  initTechText('mWm', 'mWmCanvas', true);
 
   // PeekRating vanilla port (hero bottom-left, interactive star wave + tooltip + pop)
   (() => {

@@ -8,7 +8,7 @@ Interactive single-file portfolio for **Raushan Raj** (B.Tech CSE, Greater Noida
   1. **MindPath (2026)** — Adaptive MCQ learning platform with interactive 3D Pixar living portrait (4 tap expressions + elastic cheek squeeze).
   2. **Gram Panchayat Portal (2025)** — Role-based village grievance redressal dashboard with animated network-node canvas.
   3. **Cafe Management System (2025)** — Live animated code editor showcase and CS tech stack shelf.
-- **ATS-Friendly Resume:** Included as `resume.html` and printable `Raushan_Raj_Resume.pdf` *(personal phone number intentionally omitted from the public repository)*.
+- **ATS-Friendly Resume:** Included as `resume.html` and printable `Raushan_Raj_Resume.pdf`.
 
 ## Tech Stack
 - Pure HTML, CSS & Vanilla JavaScript (zero frameworks, zero build step)
